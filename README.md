@@ -1,10 +1,10 @@
-# GrowSense
+# GreenHouse
 
 **Greenhouse climate control dashboard for professional growers.** Live sensor data, setpoint control and alarm handling for a four-compartment glasshouse, built as a production-style React front end.
 
 > UI designed with Claude Design, developed by Najaf Ali.
 
-**Live demo:** _coming soon_ (`https://growsense.vercel.app`, placeholder)
+**Live demo:** _coming soon_ (`https://greenhouse-dashboard.vercel.app`, placeholder)
 
 ![Overview, desktop](docs/screenshots/overview-desktop.png)
 

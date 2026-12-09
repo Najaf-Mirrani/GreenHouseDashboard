@@ -59,7 +59,7 @@ export function UiKit() {
   return (
     <>
       <PageHeader
-        eyebrow="GrowSense design system · v1.0"
+        eyebrow="GreenHouse design system · v1.0"
         title="UI kit"
         description="Every primitive with its variants. Hover, pressed and focus states are live: use the mouse or Tab through them."
       />

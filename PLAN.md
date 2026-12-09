@@ -1,4 +1,4 @@
-# GrowSense — build plan
+# GreenHouse — build plan
 
 Source of truth: the Claude Design canvas "GrowSense", exported to `./design/` (12 artboards + `canvas.json`).
 

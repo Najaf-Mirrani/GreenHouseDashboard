@@ -1,5 +1,5 @@
 /*
- * GrowSense design tokens.
+ * GreenHouse design tokens.
  * Copied 1:1 from the Claude Design canvas (design/DesignSystem.dc.html, `.gs` / `.gs.dark`).
  * Semantic names only: components never reference raw palette values.
  * Light theme on :root, dark theme overrides on .dark (set on <html> by useTheme).

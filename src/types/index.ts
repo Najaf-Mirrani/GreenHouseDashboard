@@ -1,4 +1,4 @@
-/** Domain types for the GrowSense dashboard. */
+/** Domain types for the GreenHouse dashboard. */
 
 export type CompartmentId = 'c1' | 'c2' | 'c3' | 'c4';
 

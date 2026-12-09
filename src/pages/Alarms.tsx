@@ -90,7 +90,7 @@ export function Alarms() {
 
   const exportCsv = () => {
     const csv = toCsv(visible, (id) => getCompartment(id).number, now);
-    downloadCsv(csv, `growsense-alarms-${new Date(now).toISOString().slice(0, 10)}.csv`);
+    downloadCsv(csv, `greenhouse-alarms-${new Date(now).toISOString().slice(0, 10)}.csv`);
   };
 
   const clearFilters = () => setFilters({ ...DEFAULT_FILTERS, range: filters.range });
