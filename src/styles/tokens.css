@@ -1,0 +1,149 @@
+/*
+ * GrowSense design tokens.
+ * Copied 1:1 from the Claude Design canvas (design/DesignSystem.dc.html, `.gs` / `.gs.dark`).
+ * Semantic names only: components never reference raw palette values.
+ * Light theme on :root, dark theme overrides on .dark (set on <html> by useTheme).
+ */
+:root {
+  /* Surfaces & text */
+  --bg: #f3f5f4;
+  --surface: #ffffff;
+  --surface-2: #f7f9f8;
+  --surface-3: #ebefed;
+  --border: #dde3e0;
+  --border-strong: #bcc5c0;
+  --text: #131a16;
+  --text-2: #3f4a44;
+  --text-3: #5b665f;
+
+  /* Brand */
+  --brand: #13573d;
+  --brand-hover: #0f4832;
+  --brand-press: #0b3a28;
+  --brand-weak: #e5f1eb;
+  --brand-text: #13573d;
+  --on-brand: #ffffff;
+  --logo-bg: #1e7a53;
+
+  /* Sidebar (always dark green) */
+  --side-bg: #0c3b29;
+  --side-text: #c4d9ce;
+  --side-text-strong: #ffffff;
+  --side-hover: rgba(255, 255, 255, 0.08);
+  --side-active: rgba(255, 255, 255, 0.15);
+  --side-border: rgba(255, 255, 255, 0.12);
+  --side-muted: #9dbbac;
+  --side-ok: #7fddae;
+
+  /* Focus */
+  --focus: #2563eb;
+  --focus-weak: rgba(37, 99, 235, 0.2);
+  --focus-on-dark: #8ab4ff;
+
+  /* Status: text/icon, background, border, solid (lines, icons) */
+  --ok: #17693f;
+  --ok-bg: #e4f3ea;
+  --ok-border: #b3dcc3;
+  --ok-solid: #1f8a55;
+  --warn: #874f00;
+  --warn-bg: #fff3d6;
+  --warn-border: #ebc46b;
+  --warn-solid: #c27a00;
+  --alarm: #b42318;
+  --alarm-bg: #fdebe9;
+  --alarm-border: #f1a9a0;
+  --alarm-solid: #d92d20;
+  --on-alarm: #ffffff;
+  --info: #1d5fb8;
+  --info-bg: #e8f0fc;
+  --info-border: #b9d0f3;
+
+  /* Actions */
+  --danger: #b42318;
+  --danger-hover: #9a1d13;
+  --danger-press: #7f170f;
+  --disabled-bg: #e9edeb;
+  --disabled-text: #87918c;
+
+  /* Data visualisation */
+  --series-1: #1d5fb8;
+  --series-target: #3f4a44;
+  --band: rgba(29, 95, 184, 0.09);
+  --night: rgba(19, 26, 22, 0.05);
+
+  /* Elevation */
+  --shadow-sm: 0 1px 2px rgba(16, 24, 20, 0.05), 0 1px 3px rgba(16, 24, 20, 0.07);
+  --shadow-md: 0 4px 12px rgba(16, 24, 20, 0.08), 0 2px 4px rgba(16, 24, 20, 0.05);
+  --shadow-lg: 0 24px 48px rgba(16, 24, 20, 0.2), 0 4px 12px rgba(16, 24, 20, 0.08);
+  --overlay: rgba(12, 22, 17, 0.5);
+
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #0d1311;
+  --surface: #151c19;
+  --surface-2: #1a2420;
+  --surface-3: #232e29;
+  --border: #29352f;
+  --border-strong: #404e47;
+  --text: #e7eeea;
+  --text-2: #c2cec8;
+  --text-3: #98a69f;
+
+  --brand: #4cc38a;
+  --brand-hover: #62d29c;
+  --brand-press: #3aae77;
+  --brand-weak: rgba(76, 195, 138, 0.14);
+  --brand-text: #72d6a5;
+  --on-brand: #05140c;
+  --logo-bg: #1e7a53;
+
+  --side-bg: #080f0c;
+  --side-text: #a9bbb2;
+  --side-text-strong: #f2f7f4;
+  --side-hover: rgba(255, 255, 255, 0.06);
+  --side-active: rgba(76, 195, 138, 0.18);
+  --side-border: #1c2722;
+  --side-muted: #8a9d94;
+  --side-ok: #72d6a5;
+
+  --focus: #7fb0ff;
+  --focus-weak: rgba(127, 176, 255, 0.25);
+  --focus-on-dark: #7fb0ff;
+
+  --ok: #72d6a5;
+  --ok-bg: rgba(76, 195, 138, 0.12);
+  --ok-border: rgba(76, 195, 138, 0.36);
+  --ok-solid: #4cc38a;
+  --warn: #f6c25a;
+  --warn-bg: rgba(246, 190, 79, 0.12);
+  --warn-border: rgba(246, 190, 79, 0.4);
+  --warn-solid: #f0b03a;
+  --alarm: #ff958b;
+  --alarm-bg: rgba(255, 110, 98, 0.13);
+  --alarm-border: rgba(255, 110, 98, 0.45);
+  --alarm-solid: #ff6b5f;
+  --on-alarm: #2a0703;
+  --info: #8ab8ff;
+  --info-bg: rgba(127, 176, 255, 0.12);
+  --info-border: rgba(127, 176, 255, 0.36);
+
+  --danger: #c8372b;
+  --danger-hover: #b32e23;
+  --danger-press: #9c261c;
+  --disabled-bg: #1f2925;
+  --disabled-text: #6e7c75;
+
+  --series-1: #7fb0ff;
+  --series-target: #c2cec8;
+  --band: rgba(127, 176, 255, 0.11);
+  --night: rgba(255, 255, 255, 0.03);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.45);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 24px 48px rgba(0, 0, 0, 0.6);
+  --overlay: rgba(0, 0, 0, 0.6);
+
+  color-scheme: dark;
+}

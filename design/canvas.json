@@ -1,0 +1,168 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-09T16:30:00Z"
+ },
+ "title": "GrowSense",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1180,
+   "title": "Overview · Desktop 1440 · Light",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "OverviewTablet.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1024,
+   "h": 1740,
+   "title": "Overview · Tablet 1024 · Light",
+   "is_interactive": true
+  },
+  "OverviewDark.dc.html": {
+   "x": 2624,
+   "y": 0,
+   "w": 1440,
+   "h": 1180,
+   "title": "Overview · Desktop 1440 · Dark",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "OverviewDarkTablet.dc.html": {
+   "x": 4144,
+   "y": 0,
+   "w": 1024,
+   "h": 1740,
+   "title": "Overview · Tablet 1024 · Dark",
+   "is_interactive": true
+  },
+  "Compartment.dc.html": {
+   "x": 0,
+   "y": 2140,
+   "w": 1440,
+   "h": 1400,
+   "title": "Climate control · Desktop (try the sliders)",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "CompartmentConfirm.dc.html": {
+   "x": 1520,
+   "y": 2140,
+   "w": 1440,
+   "h": 1400,
+   "title": "Climate control · Confirm step · Desktop",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "CompartmentTablet.dc.html": {
+   "x": 3040,
+   "y": 2140,
+   "w": 1024,
+   "h": 2180,
+   "title": "Climate control · Tablet · 2 changes pending",
+   "is_interactive": true
+  },
+  "Alarms.dc.html": {
+   "x": 0,
+   "y": 4720,
+   "w": 1440,
+   "h": 1300,
+   "title": "Alarms · Desktop (filters work)",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "AlarmsEmpty.dc.html": {
+   "x": 1520,
+   "y": 4720,
+   "w": 1440,
+   "h": 1300,
+   "title": "Alarms · Empty state",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "AlarmsLoading.dc.html": {
+   "x": 3040,
+   "y": 4720,
+   "w": 1440,
+   "h": 1300,
+   "title": "Alarms · Loading state",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "AlarmsTablet.dc.html": {
+   "x": 4560,
+   "y": 4720,
+   "w": 1024,
+   "h": 1440,
+   "title": "Alarms · Tablet",
+   "is_interactive": true
+  },
+  "DesignSystem.dc.html": {
+   "x": 0,
+   "y": 6560,
+   "w": 1440,
+   "h": 5950,
+   "title": "Design system"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "OverviewTablet.dc.html",
+  "OverviewDark.dc.html",
+  "OverviewDarkTablet.dc.html",
+  "Compartment.dc.html",
+  "CompartmentConfirm.dc.html",
+  "CompartmentTablet.dc.html",
+  "Alarms.dc.html",
+  "AlarmsEmpty.dc.html",
+  "AlarmsLoading.dc.html",
+  "AlarmsTablet.dc.html",
+  "DesignSystem.dc.html"
+ ],
+ "notes": {
+  "t1": {
+   "x": 0,
+   "y": -260,
+   "text": "1 · Overview dashboard",
+   "kind": "title1",
+   "maxW": 5168
+  },
+  "t2": {
+   "x": 0,
+   "y": 1880,
+   "text": "2 · Compartment detail & climate control",
+   "kind": "title1",
+   "maxW": 4064
+  },
+  "t3": {
+   "x": 0,
+   "y": 4460,
+   "text": "3 · Alarms",
+   "kind": "title1",
+   "maxW": 5584
+  },
+  "t4": {
+   "x": 0,
+   "y": 6300,
+   "text": "4 · Design system",
+   "kind": "title1",
+   "maxW": 1440
+  },
+  "dev": {
+   "x": 1520,
+   "y": 6560,
+   "w": 440,
+   "fill": "green",
+   "text": "React component map\n\n<AppShell> → <Sidebar variant=\"expanded|rail\"> + <TopBar> + <CompartmentSwitcher>\n<KpiCard status=\"normal|warning|alarm\" loading>\n<TrendChart series target band>\n<AlarmList> / <AlarmRow severity state>\n<ScreenVentPanel>\n<SetpointRow> (Slider + NumberStepper)\n<ConfirmDialog>\n<AlarmTable> + <AlarmFilters>\n<Button variant size> · <Badge> · <Tabs> · <Toggle> · <Input>\n\nTheme: CSS variables on .gs, dark = .gs.dark"
+  }
+ },
+ "designSystems": []
+}

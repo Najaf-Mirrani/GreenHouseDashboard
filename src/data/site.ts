@@ -1,0 +1,48 @@
+import type { Compartment, CompartmentId, Setpoints } from '@/types';
+
+export const SITE = {
+  name: 'Hoekstra Greenhouses',
+  location: 'Site A',
+  region: 'Westland',
+  areaHa: 4.2,
+  controllersOnline: 14,
+  controllersTotal: 14,
+} as const;
+
+export const CURRENT_USER = {
+  name: 'Marieke Jansen',
+  short: 'M. Jansen',
+  initials: 'MJ',
+  role: 'head grower',
+} as const;
+
+/** Outside conditions shown in the top bar. Static in this demo. */
+export const WEATHER = {
+  temperature: 4.2,
+  summary: 'Overcast',
+  wind: 'SW 18 km/h',
+  radiation: '112 W/m²',
+} as const;
+
+export const COMPARTMENTS: readonly Compartment[] = [
+  { id: 'c1', number: 1, crop: 'Tomato', variety: 'Brioso', week: 49, areaHa: 1.1, plantedOn: '14 Aug' },
+  { id: 'c2', number: 2, crop: 'Tomato', variety: 'Merlice', week: 49, areaHa: 1.1, plantedOn: '14 Aug' },
+  { id: 'c3', number: 3, crop: 'Cucumber', variety: 'Hi Power', week: 49, areaHa: 1.0, plantedOn: '2 Nov' },
+  { id: 'c4', number: 4, crop: 'Chrysant', variety: 'Baltica', week: 49, areaHa: 1.0, plantedOn: '21 Oct' },
+];
+
+export const DEFAULT_COMPARTMENT: CompartmentId = 'c2';
+
+export function getCompartment(id: CompartmentId): Compartment {
+  const c = COMPARTMENTS.find((x) => x.id === id);
+  if (!c) throw new Error(`Unknown compartment ${id}`);
+  return c;
+}
+
+/** Saved setpoints per compartment at the start of the demo. */
+export const INITIAL_SETPOINTS: Record<CompartmentId, Setpoints> = {
+  c1: { dayTemp: 21.0, nightTemp: 17.5, humidityLimit: 85, co2Target: 800 },
+  c2: { dayTemp: 21.0, nightTemp: 17.5, humidityLimit: 85, co2Target: 800 },
+  c3: { dayTemp: 22.5, nightTemp: 19.5, humidityLimit: 88, co2Target: 900 },
+  c4: { dayTemp: 20.0, nightTemp: 18.0, humidityLimit: 82, co2Target: 700 },
+};

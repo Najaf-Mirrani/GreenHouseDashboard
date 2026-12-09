@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GrowSense · Alarms (empty state)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*,*::before,*::after{box-sizing:border-box}
+.gs{
+--bg:#F3F5F4;--surface:#FFFFFF;--surface-2:#F7F9F8;--surface-3:#EBEFED;--border:#DDE3E0;--border-strong:#BCC5C0;
+--text:#131A16;--text-2:#3F4A44;--text-3:#5B665F;
+--brand:#13573D;--brand-hover:#0F4832;--brand-press:#0B3A28;--brand-weak:#E5F1EB;--brand-text:#13573D;--on-brand:#FFFFFF;--logo-bg:#1E7A53;
+--side-bg:#0C3B29;--side-text:#C4D9CE;--side-text-strong:#FFFFFF;--side-hover:rgba(255,255,255,.08);--side-active:rgba(255,255,255,.15);--side-border:rgba(255,255,255,.12);--side-muted:#9DBBAC;--side-ok:#7FDDAE;
+--focus:#2563EB;--focus-weak:rgba(37,99,235,.20);--focus-on-dark:#8AB4FF;
+--ok:#17693F;--ok-bg:#E4F3EA;--ok-border:#B3DCC3;--ok-solid:#1F8A55;
+--warn:#874F00;--warn-bg:#FFF3D6;--warn-border:#EBC46B;--warn-solid:#C27A00;
+--alarm:#B42318;--alarm-bg:#FDEBE9;--alarm-border:#F1A9A0;--alarm-solid:#D92D20;--on-alarm:#FFFFFF;
+--info:#1D5FB8;--info-bg:#E8F0FC;--info-border:#B9D0F3;
+--danger:#B42318;--danger-hover:#9A1D13;--danger-press:#7F170F;
+--disabled-bg:#E9EDEB;--disabled-text:#87918C;
+--series-1:#1D5FB8;--series-target:#3F4A44;--band:rgba(29,95,184,.09);--night:rgba(19,26,22,.05);
+--shadow-sm:0 1px 2px rgba(16,24,20,.05),0 1px 3px rgba(16,24,20,.07);
+--shadow-md:0 4px 12px rgba(16,24,20,.08),0 2px 4px rgba(16,24,20,.05);
+--shadow-lg:0 24px 48px rgba(16,24,20,.20),0 4px 12px rgba(16,24,20,.08);
+--overlay:rgba(12,22,17,.50);
+font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:14px;line-height:20px;color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased;
+}
+.gs.dark{
+--bg:#0D1311;--surface:#151C19;--surface-2:#1A2420;--surface-3:#232E29;--border:#29352F;--border-strong:#404E47;
+--text:#E7EEEA;--text-2:#C2CEC8;--text-3:#98A69F;
+--brand:#4CC38A;--brand-hover:#62D29C;--brand-press:#3AAE77;--brand-weak:rgba(76,195,138,.14);--brand-text:#72D6A5;--on-brand:#05140C;--logo-bg:#1E7A53;
+--side-bg:#080F0C;--side-text:#A9BBB2;--side-text-strong:#F2F7F4;--side-hover:rgba(255,255,255,.06);--side-active:rgba(76,195,138,.18);--side-border:#1C2722;--side-muted:#8A9D94;--side-ok:#72D6A5;
+--focus:#7FB0FF;--focus-weak:rgba(127,176,255,.25);--focus-on-dark:#7FB0FF;
+--ok:#72D6A5;--ok-bg:rgba(76,195,138,.12);--ok-border:rgba(76,195,138,.36);--ok-solid:#4CC38A;
+--warn:#F6C25A;--warn-bg:rgba(246,190,79,.12);--warn-border:rgba(246,190,79,.40);--warn-solid:#F0B03A;
+--alarm:#FF958B;--alarm-bg:rgba(255,110,98,.13);--alarm-border:rgba(255,110,98,.45);--alarm-solid:#FF6B5F;--on-alarm:#2A0703;
+--info:#8AB8FF;--info-bg:rgba(127,176,255,.12);--info-border:rgba(127,176,255,.36);
+--danger:#C8372B;--danger-hover:#B32E23;--danger-press:#9C261C;
+--disabled-bg:#1F2925;--disabled-text:#6E7C75;
+--series-1:#7FB0FF;--series-target:#C2CEC8;--band:rgba(127,176,255,.11);--night:rgba(255,255,255,.03);
+--shadow-sm:0 1px 2px rgba(0,0,0,.45);--shadow-md:0 4px 12px rgba(0,0,0,.45);--shadow-lg:0 24px 48px rgba(0,0,0,.6);
+--overlay:rgba(0,0,0,.6);
+}
+a{color:var(--brand-text)}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--text-3)}
+.small{font-size:12px;line-height:16px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;line-height:16px}
+.eyebrow{font-size:12px;line-height:16px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--text-3)}
+.h1{font-size:28px;line-height:36px;font-weight:700;letter-spacing:-.015em;margin:0}
+.h2{font-size:20px;line-height:28px;font-weight:600;letter-spacing:-.01em;margin:0}
+.h3{font-size:16px;line-height:24px;font-weight:600;margin:0}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow-sm)}
+.card-h{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--border);min-height:57px}
+.link{color:var(--brand-text);font-weight:600;text-decoration:none;font-size:13px;border-radius:4px}
+.link:hover{text-decoration:underline}
+.link:focus-visible{outline:none;box-shadow:0 0 0 2px var(--focus)}
+.st-ok{color:var(--ok-solid)}.st-warn{color:var(--warn-solid)}.st-alarm{color:var(--alarm-solid)}.st-info{color:var(--info)}
+.t-ok{color:var(--ok);font-weight:600}.t-warn{color:var(--warn);font-weight:600}.t-alarm{color:var(--alarm);font-weight:600}.t-info{color:var(--info);font-weight:600}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:8px;border:1px solid transparent;font-family:inherit;font-size:14px;line-height:20px;font-weight:600;cursor:pointer;white-space:nowrap;text-decoration:none;transition:background-color .12s,border-color .12s}
+.btn-primary{background:var(--brand);color:var(--on-brand)}
+.btn-primary:hover,.btn-primary.is-hover{background:var(--brand-hover);color:var(--on-brand)}
+.btn-primary:active,.btn-primary.is-active{background:var(--brand-press)}
+.btn-secondary{background:var(--surface);color:var(--text);border-color:var(--border-strong)}
+.btn-secondary:hover,.btn-secondary.is-hover{background:var(--surface-2);color:var(--text);border-color:var(--text-3)}
+.btn-secondary:active,.btn-secondary.is-active{background:var(--surface-3)}
+.btn-ghost{background:transparent;color:var(--brand-text)}
+.btn-ghost:hover,.btn-ghost.is-hover{background:var(--brand-weak);color:var(--brand-text)}
+.btn-ghost:active,.btn-ghost.is-active{background:var(--surface-3)}
+.btn-danger{background:var(--danger);color:#FFFFFF}
+.btn-danger:hover,.btn-danger.is-hover{background:var(--danger-hover);color:#FFFFFF}
+.btn-danger:active,.btn-danger.is-active{background:var(--danger-press)}
+.btn:focus-visible,.btn.is-focus{outline:none;box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--focus)}
+.btn:disabled,.btn.is-disabled{background:var(--disabled-bg);color:var(--disabled-text);border-color:transparent;cursor:not-allowed}
+.btn-sm{height:32px;padding:0 12px;font-size:13px}
+.btn-md44{height:44px;padding:0 16px}
+.btn-lg{height:48px;padding:0 20px;font-size:15px}
+.btn-icon{width:40px;padding:0}
+.btn-block{width:100%}
+
+.badge{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px;border-radius:6px;font-size:12px;line-height:16px;font-weight:600;white-space:nowrap;border:1px solid transparent;flex:none}
+.b-ok{background:var(--ok-bg);color:var(--ok);border-color:var(--ok-border)}
+.b-warn{background:var(--warn-bg);color:var(--warn);border-color:var(--warn-border)}
+.b-alarm{background:var(--alarm-bg);color:var(--alarm);border-color:var(--alarm-border)}
+.b-info{background:var(--info-bg);color:var(--info);border-color:var(--info-border)}
+.b-neutral{background:var(--surface-2);color:var(--text-2);border-color:var(--border)}
+.b-brand{background:var(--brand-weak);color:var(--brand-text);border-color:transparent}
+.b-solid-alarm{background:var(--alarm-solid);color:var(--on-alarm)}
+.count{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;font-size:12px;font-weight:700;background:var(--surface-3);color:var(--text-2)}
+
+.live{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--text-3);white-space:nowrap}
+.live-dot{width:8px;height:8px;border-radius:50%;background:var(--ok-solid);box-shadow:0 0 0 3px var(--ok-bg)}
+
+.seg{display:inline-flex;align-items:center;gap:2px;padding:3px;background:var(--surface-3);border:1px solid var(--border);border-radius:10px;flex:none}
+.seg-item{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:0;border-radius:7px;background:transparent;color:var(--text-2);font-family:inherit;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap}
+.seg-item:hover,.seg-item.is-hover{color:var(--text);background:var(--surface-2)}
+.seg-item.is-on{background:var(--surface);color:var(--text);font-weight:600;box-shadow:var(--shadow-sm)}
+.seg-item:focus-visible,.seg-item.is-focus{outline:none;box-shadow:0 0 0 2px var(--focus)}
+.seg-lg .seg-item{height:44px;padding:0 14px;font-size:14px}
+
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--border)}
+.tab{position:relative;height:44px;padding:0 14px;border:0;background:transparent;font-family:inherit;font-size:14px;font-weight:500;color:var(--text-3);cursor:pointer;border-radius:6px 6px 0 0}
+.tab:hover,.tab.is-hover{color:var(--text)}
+.tab.is-on{color:var(--brand-text);font-weight:600}
+.tab.is-on::after{content:'';position:absolute;left:10px;right:10px;bottom:-1px;height:2px;border-radius:2px;background:var(--brand-text)}
+.tab:focus-visible,.tab.is-focus{outline:none;box-shadow:inset 0 0 0 2px var(--focus)}
+.tabs-lg .tab{height:48px;padding:0 18px}
+
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav-item{position:relative;display:flex;align-items:center;gap:12px;height:44px;padding:0 12px;border-radius:8px;color:var(--side-text);text-decoration:none;font-size:14px;font-weight:500}
+.nav-item:hover,.nav-item.is-hover{background:var(--side-hover);color:var(--side-text-strong)}
+.nav-item.is-active{background:var(--side-active);color:var(--side-text-strong);font-weight:600}
+.nav-item:focus-visible,.nav-item.is-focus{outline:none;box-shadow:0 0 0 2px var(--focus-on-dark)}
+.nav-count{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--alarm-solid);color:var(--on-alarm);font-size:12px;font-weight:700}
+.rail-item{flex-direction:column;justify-content:center;gap:4px;height:64px;width:72px;padding:0;font-size:12px;line-height:16px}
+.rail-item .nav-count{position:absolute;top:6px;right:10px;margin:0}
+.logo{width:32px;height:32px;border-radius:8px;background:var(--logo-bg);color:#FFFFFF;display:flex;align-items:center;justify-content:center;flex:none}
+.avatar{width:40px;height:40px;border-radius:50%;border:0;background:var(--brand-weak);color:var(--brand-text);font-family:inherit;font-weight:700;font-size:14px;cursor:pointer;flex:none}
+.avatar:focus-visible{outline:none;box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--focus)}
+.avatar-lg{width:44px;height:44px}
+
+.kpi{padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.kpi.is-warn{border-color:var(--warn-border)}
+.kpi.is-alarm{border-color:var(--alarm-border);box-shadow:0 0 0 1px var(--alarm-border),var(--shadow-sm)}
+.kpi-label{display:flex;align-items:center;gap:8px;font-size:14px;line-height:20px;font-weight:600;color:var(--text-2);margin:0}
+.kpi-val{font-size:36px;line-height:40px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.kpi-unit{font-size:14px;color:var(--text-3);font-weight:500}
+.kpi-delta{margin-left:auto;font-size:12px;font-weight:600;color:var(--text-3);font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:var(--text-3);white-space:nowrap}
+.spark-line{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linejoin:round}
+.spark-area{fill:currentColor;opacity:.12;stroke:none}
+.spark-limit{stroke:var(--text-3);stroke-dasharray:3 3;stroke-width:1;fill:none}
+
+.c-grid{stroke:var(--border);stroke-width:1}
+.c-txt{fill:var(--text-3);font-size:11px;font-family:inherit}
+.c-line{fill:none;stroke:var(--series-1);stroke-width:2;stroke-linejoin:round}
+.c-target{fill:none;stroke:var(--series-target);stroke-width:1.5;stroke-dasharray:6 4}
+.c-band{fill:var(--band)}
+.c-night{fill:var(--night)}
+.c-dot{fill:var(--series-1);stroke:var(--surface);stroke-width:2}
+.c-tag{fill:var(--text)}
+.c-tag-txt{fill:var(--surface);font-size:11px;font-weight:600;font-family:inherit}
+.c-new{fill:none;stroke:var(--brand-text);stroke-width:2;stroke-dasharray:5 3}
+
+.arow{display:flex;gap:12px;padding:14px 20px;border-bottom:1px solid var(--border)}
+.arow:last-child{border-bottom:0}
+.sev-ico{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex:none}
+.sev-alarm{background:var(--alarm-bg);color:var(--alarm)}
+.sev-warn{background:var(--warn-bg);color:var(--warn)}
+.sev-info{background:var(--info-bg);color:var(--info)}
+.sev-ok{background:var(--ok-bg);color:var(--ok)}
+.arow-title{font-weight:600;color:var(--text)}
+.arow-meta{font-size:12px;line-height:16px;color:var(--text-3);margin-top:2px}
+.arow.is-acked .arow-title{color:var(--text-2);font-weight:500}
+
+.bar{height:6px;border-radius:3px;background:var(--surface-3);overflow:hidden}
+.bar span{display:block;height:100%;border-radius:3px;background:var(--brand-text)}
+
+.stat{padding:12px 14px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);display:flex;flex-direction:column;gap:4px;min-width:0}
+.stat.is-alarm{background:var(--alarm-bg);border-color:var(--alarm-border)}
+.stat.is-warn{background:var(--warn-bg);border-color:var(--warn-border)}
+.stat-l{font-size:12px;line-height:16px;font-weight:500;color:var(--text-2)}
+.stat-v{font-size:22px;line-height:28px;font-weight:600;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.stat-u{font-size:13px;color:var(--text-3);font-weight:500}
+
+.field{display:flex;flex-direction:column;gap:6px}
+.label{font-size:13px;line-height:18px;font-weight:600;color:var(--text)}
+.input{display:flex;align-items:center;gap:8px;height:40px;padding:0 12px;border:1px solid var(--border-strong);border-radius:8px;background:var(--surface);color:var(--text)}
+.input input{flex:1;width:100%;min-width:0;border:0;outline:0;background:transparent;font-family:inherit;font-size:14px;color:var(--text)}
+.input input::placeholder{color:var(--text-3)}
+.input:focus-within,.input.is-focus{border-color:var(--focus);box-shadow:0 0 0 3px var(--focus-weak)}
+.input.is-error{border-color:var(--alarm-solid)}
+.input.is-disabled{background:var(--disabled-bg);border-color:var(--border);color:var(--disabled-text)}
+.input.is-disabled input{color:var(--disabled-text)}
+.input-lg{height:44px}
+.unit{color:var(--text-3);font-size:13px;white-space:nowrap}
+.help{font-size:12px;line-height:16px;color:var(--text-3)}
+.help-error{color:var(--alarm);font-weight:500;display:flex;gap:6px;align-items:center}
+
+.stepper{display:flex;align-items:stretch;height:40px;border:1px solid var(--border-strong);border-radius:8px;background:var(--surface);overflow:hidden}
+.stepper button{width:40px;flex:none;border:0;background:var(--surface-2);color:var(--text-2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:inherit}
+.stepper button:hover{background:var(--surface-3);color:var(--text)}
+.stepper button:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--focus)}
+.stepper-field{flex:1;min-width:0;display:flex;align-items:center;gap:6px;padding:0 10px;border-left:1px solid var(--border);border-right:1px solid var(--border)}
+.stepper input{width:100%;min-width:0;border:0;outline:0;background:transparent;font-family:inherit;font-size:15px;font-weight:600;color:var(--text);text-align:right;font-variant-numeric:tabular-nums}
+.stepper:focus-within,.stepper.is-focus{border-color:var(--focus);box-shadow:0 0 0 3px var(--focus-weak)}
+.stepper-lg{height:48px}
+.stepper-lg button{width:48px}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+input[type=number]{-moz-appearance:textfield}
+
+.range-wrap{height:44px;display:flex;align-items:center}
+.range{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:3px;background:var(--border-strong);margin:0;outline:none;cursor:pointer}
+.range::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:22px;height:22px;border-radius:50%;background:var(--surface);border:2px solid var(--brand);box-shadow:var(--shadow-md);cursor:grab}
+.range::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--surface);border:2px solid var(--brand);box-shadow:var(--shadow-md);cursor:grab}
+.range:focus-visible::-webkit-slider-thumb,.range.is-focus::-webkit-slider-thumb{box-shadow:0 0 0 2px var(--surface),0 0 0 5px var(--focus)}
+.range:focus-visible::-moz-range-thumb,.range.is-focus::-moz-range-thumb{box-shadow:0 0 0 2px var(--surface),0 0 0 5px var(--focus)}
+.range:disabled{cursor:not-allowed;opacity:.45}
+.range-lg::-webkit-slider-thumb{width:28px;height:28px}
+.range-lg::-moz-range-thumb{width:24px;height:24px}
+.range-scale{display:flex;justify-content:space-between;font-size:12px;line-height:16px;color:var(--text-3);font-variant-numeric:tabular-nums}
+
+.switch{position:relative;width:44px;height:24px;border-radius:12px;border:0;padding:0;background:var(--border-strong);cursor:pointer;flex:none}
+.switch::after{content:'';position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#FFFFFF;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:left .15s}
+.switch.is-on{background:var(--brand)}
+.switch.is-on::after{left:22px}
+.switch:focus-visible,.switch.is-focus{outline:none;box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--focus)}
+.switch:disabled{opacity:.45;cursor:not-allowed}
+.toggle-row{display:flex;align-items:center;gap:12px;min-height:44px}
+
+.chip{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text-2);font-family:inherit;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap}
+.chip:hover{background:var(--surface-2)}
+.chip.is-on{background:var(--brand-weak);border-color:var(--brand-text);color:var(--brand-text);font-weight:600}
+.chip:focus-visible{outline:none;box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--focus)}
+.chip-lg{height:44px;padding:0 14px}
+.select{position:relative;display:inline-flex;flex:none}
+.select select{appearance:none;-webkit-appearance:none;height:40px;padding:0 36px 0 12px;border:1px solid var(--border-strong);border-radius:8px;background:var(--surface);color:var(--text);font-family:inherit;font-size:14px;cursor:pointer;width:100%}
+.select svg{position:absolute;right:12px;top:50%;margin-top:-8px;pointer-events:none;color:var(--text-3)}
+.select select:focus-visible{outline:none;border-color:var(--focus);box-shadow:0 0 0 3px var(--focus-weak)}
+.select-lg select{height:44px}
+
+.tbl{width:100%;border-collapse:separate;border-spacing:0;overflow:clip}
+.tbl th{font-size:12px;line-height:16px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--text-3);text-align:left;padding:12px 16px;background:var(--surface-2);border-bottom:1px solid var(--border);white-space:nowrap}
+.tbl td{padding:12px 16px;border-bottom:1px solid var(--border);vertical-align:middle}
+.tbl tbody tr:last-child td{border-bottom:0}
+.tbl tbody tr:hover td{background:var(--surface-2)}
+.tbl-plain th{background:transparent;padding:8px 0;text-transform:none;letter-spacing:0;font-size:12px}
+.tbl-plain td{padding:10px 0}
+.tbl-plain tbody tr:hover td{background:transparent}
+
+.sk{display:block;border-radius:6px;background:linear-gradient(90deg,var(--surface-3) 25%,var(--surface-2) 40%,var(--surface-3) 60%);background-size:400% 100%;animation:sk 1.4s ease-in-out infinite}
+@keyframes sk{0%{background-position:100% 50%}100%{background-position:0 50%}}
+@media (prefers-reduced-motion: reduce){.sk{animation:none}.switch::after{transition:none}}
+
+.overlay{position:absolute;inset:0;background:var(--overlay);display:flex;align-items:flex-start;justify-content:center;padding:160px 24px 24px;z-index:20}
+.dialog{width:560px;max-width:100%;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow-lg)}
+.toast{position:absolute;top:84px;right:32px;z-index:30;display:flex;align-items:center;gap:12px;padding:12px 12px 12px 16px;border-radius:10px;background:var(--text);color:var(--surface);box-shadow:var(--shadow-lg);font-weight:500}
+.toast button{width:32px;height:32px;border:0;border-radius:6px;background:transparent;color:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.toast button:focus-visible{outline:none;box-shadow:0 0 0 2px var(--focus)}
+.sp-row{display:grid;gap:12px 24px;padding:20px;border-bottom:1px solid var(--border);align-items:center}
+.sp-row:last-child{border-bottom:0}
+.sp-row.is-changed{background:var(--info-bg)}
+
+.tbl tbody tr:last-child th{border-bottom:0}
+.b-active{background:var(--surface);color:var(--text);border-color:var(--text-3)}
+.c-saved{fill:none;stroke:var(--text-2);stroke-width:2}
+</style>
+</helmet>
+<div class="gs " style="width:100%;min-height:1300px;display:flex;flex-wrap:wrap;position:relative;background:var(--bg)">
+<nav aria-label="Main" style="flex:0 0 240px;background:var(--side-bg);display:flex;flex-direction:column;gap:28px;padding:16px 12px 20px">
+<div style="display:flex;align-items:center;gap:10px;height:40px;padding:0 10px"><span class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z"></path><path d="M2 21c0-3 1.9-5.4 5.1-6C9.5 14.5 12 13 13 12"></path></svg></span><span style="font-size:18px;line-height:24px;font-weight:700;color:var(--side-text-strong);letter-spacing:-.01em">GrowSense</span></div>
+<div class="nav">
+<a class="nav-item" href="Main.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg><span>Overview</span></a>
+<a class="nav-item" href="Compartment.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"></path></svg><span>Climate</span></a>
+<a class="nav-item" href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 2.7s-6 6.4-6 11.3a6 6 0 0 0 12 0c0-4.9-6-11.3-6-11.3z"></path></svg><span>Irrigation</span></a>
+<a class="nav-item is-active" href="Alarms.dc.html" aria-current="page"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg><span>Alarms</span><span class="nav-count">2<span class="sr-only"> active alarms</span></span></a>
+<a class="nav-item" href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M3 3v18h18"></path><path d="M7 16v-5"></path><path d="M12 16V8"></path><path d="M17 16v-9"></path></svg><span>Reports</span></a>
+<a class="nav-item" href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"></path><circle cx="16" cy="6" r="2"></circle><circle cx="10" cy="12" r="2"></circle><circle cx="18" cy="18" r="2"></circle></svg><span>Settings</span></a>
+</div>
+<div style="margin-top:auto;padding:12px;border-radius:10px;border:1px solid var(--side-border);display:flex;flex-direction:column;gap:4px">
+<div style="display:flex;align-items:center;gap:8px;color:var(--side-text-strong);font-size:13px;line-height:18px;font-weight:600"><span style="color:var(--side-ok);display:flex"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="9"></circle><path d="m8.5 12.5 2.5 2.5 4.5-5"></path></svg></span>All controllers online</div>
+<div style="font-size:12px;line-height:16px;color:var(--side-muted)">14 of 14 · synced 14:32:05</div>
+</div>
+</nav>
+<div style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column">
+<header style="height:65px;display:flex;align-items:center;gap:24px;padding:0 32px;background:var(--surface);border-bottom:1px solid var(--border)">
+<div style="min-width:0"><div style="font-size:15px;line-height:20px;font-weight:600;white-space:nowrap">Hoekstra Greenhouses · Site A</div><div class="muted small" style="white-space:nowrap">Westland · 4.2 ha · 4 compartments</div></div>
+<div class="seg" role="group" aria-label="Compartment"><button class="seg-item" aria-pressed="false" aria-label="Compartment 1, Tomato, status normal"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="st-ok" style="flex:none"><circle cx="12" cy="12" r="9"></circle><path d="m8.5 12.5 2.5 2.5 4.5-5"></path></svg><span>C1 Tomato</span></button><button class="seg-item is-on" aria-pressed="true" aria-label="Compartment 2, Tomato, status alarm"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="st-alarm" style="flex:none"><path d="M7.9 2h8.2L22 7.9v8.2L16.1 22H7.9L2 16.1V7.9z"></path><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg><span>C2 Tomato</span></button><button class="seg-item" aria-pressed="false" aria-label="Compartment 3, Cucumber, status normal"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="st-ok" style="flex:none"><circle cx="12" cy="12" r="9"></circle><path d="m8.5 12.5 2.5 2.5 4.5-5"></path></svg><span>C3 Cucumber</span></button><button class="seg-item" aria-pressed="false" aria-label="Compartment 4, Chrysant, status warning"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="st-warn" style="flex:none"><path d="M10.3 3.9 2.4 17.5A2 2 0 0 0 4.1 20.5h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg><span>C4 Chrysant</span></button></div>
+<div style="margin-left:auto;display:flex;align-items:center;gap:10px"><span class="muted" style="display:flex"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M17.5 19H9a7 7 0 1 1 6.7-9h1.8a4.5 4.5 0 1 1 0 9z"></path></svg></span><div><div class="num" style="font-weight:600;white-space:nowrap">4.2 °C <span class="muted" style="font-weight:400">outside</span></div><div class="muted small" style="white-space:nowrap">Overcast · SW 18 km/h · 112 W/m²</div></div></div>
+<button class="avatar" aria-label="Account menu: Marieke Jansen, head grower">MJ</button>
+</header>
+<main style="flex:1;padding:32px;display:flex;flex-direction:column;gap:24px">
+<div style="display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap">
+<div style="flex:1 1 300px;min-width:0"><div class="eyebrow">All compartments · Site A</div><h1 class="h1" style="margin-top:4px">Alarms</h1></div>
+<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+<label class="sr-only" for="range">Time range</label><div class="select" style="width:160px"><select id="range" defaultValue="7d"><option value="24h">Last 24 hours</option><option value="7d">Last 7 days</option><option value="30d">Last 30 days</option></select><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="m6 9 6 6 6-6"></path></svg></div>
+<button class="btn btn-secondary" onClick="{{refresh}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"></path><path d="M21 3v5h-5"></path></svg>Refresh</button>
+<button class="btn btn-secondary"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"></path></svg>Export CSV</button>
+</div>
+</div>
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px"><div class="card" style="padding:16px;display:flex;gap:12px;align-items:center;min-width:0"><span class="sev-ico sev-alarm" style="width:40px;height:40px;border-radius:10px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M7.9 2h8.2L22 7.9v8.2L16.1 22H7.9L2 16.1V7.9z"></path><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg></span><div style="min-width:0"><div class="muted small">Active</div><div class="num" style="font-size:24px;line-height:32px;font-weight:700">{{nActive}}</div></div></div><div class="card" style="padding:16px;display:flex;gap:12px;align-items:center;min-width:0"><span class="sev-ico sev-warn" style="width:40px;height:40px;border-radius:10px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg></span><div style="min-width:0"><div class="muted small">Acknowledged</div><div class="num" style="font-size:24px;line-height:32px;font-weight:700">{{nAck}}</div></div></div><div class="card" style="padding:16px;display:flex;gap:12px;align-items:center;min-width:0"><span class="sev-ico sev-ok" style="width:40px;height:40px;border-radius:10px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="9"></circle><path d="m8.5 12.5 2.5 2.5 4.5-5"></path></svg></span><div style="min-width:0"><div class="muted small">Resolved · 7 days</div><div class="num" style="font-size:24px;line-height:32px;font-weight:700">{{nResolved}}</div></div></div><div class="card" style="padding:16px;display:flex;gap:12px;align-items:center;min-width:0"><span class="sev-ico sev-info" style="width:40px;height:40px;border-radius:10px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></span><div style="min-width:0"><div class="muted small">Median time to acknowledge</div><div class="num" style="font-size:24px;line-height:32px;font-weight:700">6 min</div></div></div></div>
+<section class="card" style="overflow:hidden">
+<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:16px 20px;border-bottom:1px solid var(--border)">
+<div class="input" style="flex:0 1 260px;"><span class="muted" style="display:flex"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg></span><label class="sr-only" for="q">Search alarms</label><input id="q" type="search" placeholder="Search alarm or ID" value="{{q}}" onChange="{{onQ}}"></div>
+<div role="group" aria-label="Severity" style="display:flex;gap:8px"><button class="{{chipAlarm}}" aria-pressed="{{pAlarm}}" onClick="{{toggleAlarm}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M7.9 2h8.2L22 7.9v8.2L16.1 22H7.9L2 16.1V7.9z"></path><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg>Alarm<span class="count">{{cAlarm}}</span></button><button class="{{chipWarn}}" aria-pressed="{{pWarn}}" onClick="{{toggleWarn}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M10.3 3.9 2.4 17.5A2 2 0 0 0 4.1 20.5h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg>Warning<span class="count">{{cWarn}}</span></button><button class="{{chipInfo}}" aria-pressed="{{pInfo}}" onClick="{{toggleInfo}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="9"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>Info<span class="count">{{cInfo}}</span></button></div>
+<label class="sr-only" for="comp">Compartment</label><div class="select" style="width:170px"><select id="comp" value="{{comp}}" onChange="{{onComp}}"><option value="all">All compartments</option><option value="1">C1 · Tomato</option><option value="2">C2 · Tomato</option><option value="3">C3 · Cucumber</option><option value="4">C4 · Chrysant</option></select><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="m6 9 6 6 6-6"></path></svg></div>
+<label class="sr-only" for="status">Status</label><div class="select" style="width:160px"><select id="status" value="{{status}}" onChange="{{onStatus}}"><option value="all">All statuses</option><option value="active">Active</option><option value="ack">Acknowledged</option><option value="resolved">Resolved</option></select><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="m6 9 6 6 6-6"></path></svg></div>
+<sc-if value="{{hasFilters}}" hint-placeholder-val="{{ false }}"><button class="btn btn-ghost" onClick="{{clear}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M18 6 6 18M6 6l12 12"></path></svg>Clear filters</button></sc-if>
+</div>
+<div style="overflow-x:auto">
+<sc-if value="{{showLoading}}" hint-placeholder-val="{{ false }}">
+<table class="tbl" aria-busy="true" style="width:100%"><caption class="sr-only">Loading alarms</caption><thead><tr><th scope="col" style="width:10%">Severity</th><th scope="col" style="width:28%">Alarm</th><th scope="col" style="width:11%">Compartment</th><th scope="col" style="width:17%">Status</th><th scope="col" style="width:12%">Started ↓</th><th scope="col" style="width:9%">Duration</th><th scope="col" style="width:13%;text-align:right"><span class="sr-only">Actions</span></th></tr></thead><tbody><tr><td><span class="sk" style="width:76px;height:24px"></span></td><td><span class="sk" style="width:70%;height:14px"></span><span class="sk" style="width:50%;height:12px;margin-top:8px"></span></td><td><span class="sk" style="width:80px;height:14px"></span></td><td><span class="sk" style="width:100px;height:24px"></span></td><td><span class="sk" style="width:90px;height:14px"></span></td><td><span class="sk" style="width:48px;height:14px"></span></td><td><span class="sk" style="width:110px;height:32px;margin-left:auto"></span></td></tr><tr><td><span class="sk" style="width:76px;height:24px"></span></td><td><span class="sk" style="width:70%;height:14px"></span><span class="sk" style="width:50%;height:12px;margin-top:8px"></span></td><td><span class="sk" style="width:80px;height:14px"></span></td><td><span class="sk" style="width:100px;height:24px"></span></td><td><span class="sk" style="width:90px;height:14px"></span></td><td><span class="sk" style="width:48px;height:14px"></span></td><td><span class="sk" style="width:110px;height:32px;margin-left:auto"></span></td></tr><tr><td><span class="sk" style="width:76px;height:24px"></span></td><td><span class="sk" style="width:70%;height:14px"></span><span class="sk" style="width:50%;height:12px;margin-top:8px"></span></td><td><span class="sk" style="width:80px;height:14px"></span></td><td><span class="sk" style="width:100px;height:24px"></span></td><td><span class="sk" style="width:90px;height:14px"></span></td><td><span class="sk" style="width:48px;height:14px"></span></td><td><span class="sk" style="width:110px;height:32px;margin-left:auto"></span></td></tr><tr><td><span class="sk" style="width:76px;height:24px"></span></td><td><span class="sk" style="width:70%;height:14px"></span><span class="sk" style="width:50%;height:12px;margin-top:8px"></span></td><td><span class="sk" style="width:80px;height:14px"></span></td><td><span class="sk" style="width:100px;height:24px"></span></td><td><span class="sk" style="width:90px;height:14px"></span></td><td><span class="sk" style="width:48px;height:14px"></span></td><td><span class="sk" style="width:110px;height:32px;margin-left:auto"></span></td></tr><tr><td><span class="sk" style="width:76px;height:24px"></span></td><td><span class="sk" style="width:70%;height:14px"></span><span class="sk" style="width:50%;height:12px;margin-top:8px"></span></td><td><span class="sk" style="width:80px;height:14px"></span></td><td><span class="sk" style="width:100px;height:24px"></span></td><td><span class="sk" style="width:90px;height:14px"></span></td><td><span class="sk" style="width:48px;height:14px"></span></td><td><span class="sk" style="width:110px;height:32px;margin-left:auto"></span></td></tr><tr><td><span class="sk" style="width:76px;height:24px"></span></td><td><span class="sk" style="width:70%;height:14px"></span><span class="sk" style="width:50%;height:12px;margin-top:8px"></span></td><td><span class="sk" style="width:80px;height:14px"></span></td><td><span class="sk" style="width:100px;height:24px"></span></td><td><span class="sk" style="width:90px;height:14px"></span></td><td><span class="sk" style="width:48px;height:14px"></span></td><td><span class="sk" style="width:110px;height:32px;margin-left:auto"></span></td></tr><tr><td><span class="sk" style="width:76px;height:24px"></span></td><td><span class="sk" style="width:70%;height:14px"></span><span class="sk" style="width:50%;height:12px;margin-top:8px"></span></td><td><span class="sk" style="width:80px;height:14px"></span></td><td><span class="sk" style="width:100px;height:24px"></span></td><td><span class="sk" style="width:90px;height:14px"></span></td><td><span class="sk" style="width:48px;height:14px"></span></td><td><span class="sk" style="width:110px;height:32px;margin-left:auto"></span></td></tr><tr><td><span class="sk" style="width:76px;height:24px"></span></td><td><span class="sk" style="width:70%;height:14px"></span><span class="sk" style="width:50%;height:12px;margin-top:8px"></span></td><td><span class="sk" style="width:80px;height:14px"></span></td><td><span class="sk" style="width:100px;height:24px"></span></td><td><span class="sk" style="width:90px;height:14px"></span></td><td><span class="sk" style="width:48px;height:14px"></span></td><td><span class="sk" style="width:110px;height:32px;margin-left:auto"></span></td></tr></tbody></table>
+</sc-if>
+<sc-if value="{{showTable}}" hint-placeholder-val="{{ true }}">
+<table class="tbl" style="width:100%"><caption class="sr-only">Alarms, newest first</caption><thead><tr><th scope="col" style="width:10%">Severity</th><th scope="col" style="width:28%">Alarm</th><th scope="col" style="width:11%">Compartment</th><th scope="col" style="width:17%">Status</th><th scope="col" style="width:12%">Started ↓</th><th scope="col" style="width:9%">Duration</th><th scope="col" style="width:13%;text-align:right"><span class="sr-only">Actions</span></th></tr></thead>
+<tbody><sc-for list="{{rows}}" as="r" hint-placeholder-count="8"><tr><td><sc-if value="{{r.isAlarm}}" hint-placeholder-val="{{ true }}"><span class="badge b-alarm"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M7.9 2h8.2L22 7.9v8.2L16.1 22H7.9L2 16.1V7.9z"></path><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg>Alarm</span></sc-if><sc-if value="{{r.isWarn}}" hint-placeholder-val="{{ false }}"><span class="badge b-warn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M10.3 3.9 2.4 17.5A2 2 0 0 0 4.1 20.5h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg>Warning</span></sc-if><sc-if value="{{r.isInfo}}" hint-placeholder-val="{{ false }}"><span class="badge b-info"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="9"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>Info</span></sc-if></td><td><div style="font-weight:600">{{r.title}}</div><div class="muted small">{{r.id}} · {{r.detail}}</div></td><td style="white-space:nowrap">{{r.compLabel}}</td><td><sc-if value="{{r.isActive}}" hint-placeholder-val="{{ true }}"><span class="badge b-active"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>Active</span></sc-if><sc-if value="{{r.isAck}}" hint-placeholder-val="{{ false }}"><span class="badge b-neutral"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>Acknowledged</span></sc-if><sc-if value="{{r.isResolved}}" hint-placeholder-val="{{ false }}"><span class="badge b-neutral" style="color:var(--text-3)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M20 6 9 17l-5-5"></path></svg>Resolved</span></sc-if><sc-if value="{{r.hasBy}}" hint-placeholder-val="{{ false }}"><div class="muted small" style="margin-top:4px">{{r.byText}}</div></sc-if></td><td class="num" style="white-space:nowrap">{{r.started}}</td><td class="num" style="white-space:nowrap">{{r.ago}}</td><td style="text-align:right"><sc-if value="{{r.isActive}}" hint-placeholder-val="{{ true }}"><button class="btn btn-secondary btn-sm" onClick="{{r.ack}}" aria-label="{{r.ackLabel}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M20 6 9 17l-5-5"></path></svg>Acknowledge</button></sc-if><sc-if value="{{r.notActive}}" hint-placeholder-val="{{ false }}"><button class="btn btn-ghost btn-sm" aria-label="{{r.detailsLabel}}">Details</button></sc-if></td></tr></sc-for></tbody></table>
+</sc-if>
+<sc-if value="{{showEmpty}}" hint-placeholder-val="{{ false }}">
+<div style="padding:72px 24px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px">
+<span style="width:56px;height:56px;border-radius:50%;background:var(--ok-bg);color:var(--ok);display:flex;align-items:center;justify-content:center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="9"></circle><path d="m8.5 12.5 2.5 2.5 4.5-5"></path></svg></span>
+<h2 class="h3">No alarms match these filters</h2>
+<p class="muted" style="margin:0;max-width:440px">{{emptyMsg}}</p>
+<button class="btn btn-secondary" onClick="{{clear}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M18 6 6 18M6 6l12 12"></path></svg>Clear filters</button>
+</div>
+</sc-if>
+</div>
+<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px;border-top:1px solid var(--border)"><span class="muted small" aria-live="polite">{{footerText}}</span><div style="display:flex;gap:8px"><button class="btn btn-secondary btn-sm" disabled="{{ true }}">Previous</button><button class="btn btn-secondary btn-sm" disabled="{{ true }}">Next</button></div></div>
+</section>
+</main>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1440, "height": 1300}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { sev: { alarm: true, warning: true, info: true }, comp: '3', status: 'active', q: '', loading: false, rows: [{"id": "A-2481", "sev": "alarm", "title": "Humidity above 85 %", "detail": "87 % RH · limit 85 %", "comp": "2", "status": "active", "started": "Today 14:20", "ago": "12 min", "by": ""}, {"id": "A-2480", "sev": "warning", "title": "CO₂ below target", "detail": "640 ppm · target 800 ppm", "comp": "2", "status": "active", "started": "Today 13:58", "ago": "34 min", "by": ""}, {"id": "A-2479", "sev": "warning", "title": "Heating pipe below setpoint", "detail": "38 °C · setpoint 45 °C", "comp": "4", "status": "ack", "started": "Today 13:27", "ago": "1 h 05 min", "by": "M. Jansen"}, {"id": "A-2478", "sev": "alarm", "title": "Vent motor not responding", "detail": "Windward section 3B · no position feedback", "comp": "1", "status": "resolved", "started": "Today 11:42", "ago": "48 min", "by": "P. de Vries"}, {"id": "A-2477", "sev": "info", "title": "Energy screen gap opened", "detail": "Gap 5 % for humidity control", "comp": "2", "status": "resolved", "started": "Today 10:15", "ago": "2 h 10 min", "by": ""}, {"id": "A-2476", "sev": "warning", "title": "Drain EC above target", "detail": "3.4 mS/cm · target 2.8 mS/cm", "comp": "3", "status": "resolved", "started": "Today 09:03", "ago": "1 h 20 min", "by": "S. Bakker"}, {"id": "A-2475", "sev": "alarm", "title": "Temperature below 16 °C", "detail": "15.6 °C · night setpoint 17.5 °C", "comp": "4", "status": "resolved", "started": "Today 05:48", "ago": "26 min", "by": "R. Visser"}, {"id": "A-2474", "sev": "warning", "title": "Light sensor reading stale", "detail": "No update for 10 min", "comp": "1", "status": "resolved", "started": "Yesterday 22:10", "ago": "15 min", "by": ""}, {"id": "A-2473", "sev": "info", "title": "CO₂ dosing paused", "detail": "Vents above 25 %", "comp": "3", "status": "resolved", "started": "Yesterday 13:30", "ago": "1 h 40 min", "by": ""}, {"id": "A-2472", "sev": "warning", "title": "Humidity deficit below 2 g/m³", "detail": "1.6 g/m³ · minimum 2.0 g/m³", "comp": "2", "status": "resolved", "started": "Yesterday 07:55", "ago": "55 min", "by": "M. Jansen"}] };
+  }
+  componentWillUnmount() { clearTimeout(this.timer); }
+  ack(id) {
+    this.setState({ rows: this.state.rows.map(r => r.id === id ? Object.assign({}, r, { status: 'ack', by: 'M. Jansen' }) : r) });
+  }
+  toggle(k) {
+    const sev = Object.assign({}, this.state.sev);
+    sev[k] = !sev[k];
+    this.setState({ sev: sev });
+  }
+  renderVals() {
+    const s = this.state;
+    const crops = { '1': 'Tomato', '2': 'Tomato', '3': 'Cucumber', '4': 'Chrysant' };
+    const q = s.q.trim().toLowerCase();
+    const list = s.rows.filter(r => s.sev[r.sev] && (s.comp === 'all' || r.comp === s.comp) && (s.status === 'all' || r.status === s.status) && (!q || (r.id + ' ' + r.title + ' ' + r.detail).toLowerCase().indexOf(q) >= 0));
+    const rows = list.map(r => Object.assign({}, r, {
+      isAlarm: r.sev === 'alarm', isWarn: r.sev === 'warning', isInfo: r.sev === 'info',
+      isActive: r.status === 'active', isAck: r.status === 'ack', isResolved: r.status === 'resolved', notActive: r.status !== 'active',
+      compLabel: 'C' + r.comp + ' · ' + crops[r.comp],
+      hasBy: !!r.by,
+      byText: (r.status === 'ack' ? 'by ' : 'Acknowledged by ') + r.by,
+      ackLabel: 'Acknowledge ' + r.id + ': ' + r.title,
+      detailsLabel: 'Details for ' + r.id + ': ' + r.title,
+      ack: () => this.ack(r.id)
+    }));
+    const count = (k, v) => s.rows.filter(r => r[k] === v).length;
+    const chip = on => on ? 'chip is-on' : 'chip';
+    const hasFilters = !(s.sev.alarm && s.sev.warning && s.sev.info) || s.comp !== 'all' || s.status !== 'all' || q !== '';
+    const statusName = { all: '', active: 'active ', ack: 'acknowledged ', resolved: 'resolved ' }[s.status];
+    const where = s.comp === 'all' ? 'any compartment' : 'Compartment ' + s.comp;
+    return {
+      rows: rows, q: s.q, comp: s.comp, status: s.status,
+      showLoading: s.loading, showTable: !s.loading && rows.length > 0, showEmpty: !s.loading && rows.length === 0,
+      nActive: count('status', 'active'), nAck: count('status', 'ack'), nResolved: count('status', 'resolved'),
+      cAlarm: count('sev', 'alarm'), cWarn: count('sev', 'warning'), cInfo: count('sev', 'info'),
+      chipAlarm: chip(s.sev.alarm), chipWarn: chip(s.sev.warning), chipInfo: chip(s.sev.info),
+      pAlarm: String(s.sev.alarm), pWarn: String(s.sev.warning), pInfo: String(s.sev.info),
+      toggleAlarm: () => this.toggle('alarm'), toggleWarn: () => this.toggle('warning'), toggleInfo: () => this.toggle('info'),
+      onQ: e => this.setState({ q: e.target.value }),
+      onComp: e => this.setState({ comp: e.target.value }),
+      onStatus: e => this.setState({ status: e.target.value }),
+      hasFilters: hasFilters,
+      clear: () => this.setState({ sev: { alarm: true, warning: true, info: true }, comp: 'all', status: 'all', q: '' }),
+      refresh: () => {
+        this.setState({ loading: true });
+        clearTimeout(this.timer);
+        this.timer = setTimeout(() => this.setState({ loading: false }), 1200);
+      },
+      emptyMsg: 'There are no ' + statusName + 'alarms in ' + where + (q ? ' matching “' + s.q.trim() + '”' : '') + ' in the last 7 days.' + (s.status === 'active' ? ' Everything there is running within its limits.' : ' Try another compartment, status or time range.'),
+      footerText: s.loading ? 'Loading alarms…' : 'Showing ' + rows.length + ' of ' + s.rows.length + ' alarms · last 7 days'
+    };
+  }
+}
+</script>
+</body>
+</html>

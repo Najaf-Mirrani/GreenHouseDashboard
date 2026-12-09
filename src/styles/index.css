@@ -1,0 +1,198 @@
+@import '@fontsource-variable/inter';
+@import './tokens.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: theme('fontFamily.sans');
+    font-size: 14px;
+    line-height: 20px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  p {
+    margin: 0;
+  }
+
+  button,
+  input,
+  select {
+    font: inherit;
+    color: inherit;
+  }
+
+  a {
+    color: var(--brand-text);
+  }
+
+  /* Hide native number spinners: the design pairs inputs with explicit − / + buttons. */
+  input[type='number']::-webkit-inner-spin-button,
+  input[type='number']::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type='number'] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+
+  input[type='search']::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+  }
+}
+
+@layer components {
+  /*
+   * Focus rings from the design system: "2 px blue ring with a 2 px offset,
+   * visible on every surface, including the dark sidebar".
+   */
+  .focus-ring:focus-visible {
+    outline: none;
+    box-shadow:
+      0 0 0 2px var(--surface),
+      0 0 0 4px var(--focus);
+  }
+  .focus-ring-tight:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--focus);
+  }
+  .focus-ring-inset:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 2px var(--focus);
+  }
+  .focus-ring-dark:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--focus-on-dark);
+  }
+  .focus-within-field:focus-within {
+    border-color: var(--focus);
+    box-shadow: 0 0 0 3px var(--focus-weak);
+  }
+
+  /* Range slider: native <input type="range"> styled to match the design. */
+  .gs-range {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 6px;
+    margin: 0;
+    border-radius: 3px;
+    background: linear-gradient(
+      to right,
+      var(--brand) var(--fill, 0%),
+      var(--border-strong) var(--fill, 0%)
+    );
+    outline: none;
+    cursor: pointer;
+  }
+  .gs-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: var(--thumb, 22px);
+    height: var(--thumb, 22px);
+    border-radius: 50%;
+    background: var(--surface);
+    border: 2px solid var(--brand);
+    box-shadow: var(--shadow-md);
+    cursor: grab;
+  }
+  .gs-range::-moz-range-thumb {
+    width: calc(var(--thumb, 22px) - 4px);
+    height: calc(var(--thumb, 22px) - 4px);
+    border-radius: 50%;
+    background: var(--surface);
+    border: 2px solid var(--brand);
+    box-shadow: var(--shadow-md);
+    cursor: grab;
+  }
+  .gs-range:focus-visible::-webkit-slider-thumb {
+    box-shadow:
+      0 0 0 2px var(--surface),
+      0 0 0 5px var(--focus);
+  }
+  .gs-range:focus-visible::-moz-range-thumb {
+    box-shadow:
+      0 0 0 2px var(--surface),
+      0 0 0 5px var(--focus);
+  }
+  .gs-range:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+
+  /* Skeleton shimmer */
+  .skeleton {
+    display: block;
+    border-radius: 6px;
+    background: linear-gradient(
+      90deg,
+      var(--surface-3) 25%,
+      var(--surface-2) 40%,
+      var(--surface-3) 60%
+    );
+    background-size: 400% 100%;
+    animation: gs-shimmer 1.4s ease-in-out infinite;
+  }
+  @keyframes gs-shimmer {
+    0% {
+      background-position: 100% 50%;
+    }
+    100% {
+      background-position: 0 50%;
+    }
+  }
+
+  /* Live indicator dot */
+  .live-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--ok-solid);
+    box-shadow: 0 0 0 3px var(--ok-bg);
+  }
+}
+
+@layer utilities {
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .skeleton {
+    animation: none;
+  }
+}
