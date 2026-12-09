@@ -69,3 +69,12 @@ export interface Alarm {
   /** Explanatory note for resolved alarms, e.g. "Resolved automatically". */
   resolution?: string;
 }
+
+/** A screen or vent and its position. */
+export interface ActuatorState {
+  id: string;
+  label: string;
+  kind: 'screen' | 'vent';
+  /** Position 0–100: % closed for screens, % open for vents. */
+  position: number;
+}

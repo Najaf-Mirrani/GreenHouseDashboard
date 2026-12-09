@@ -12,6 +12,8 @@ export interface CompartmentClimate {
 }
 
 export interface LiveClimate {
+  /** False for a moment after start-up while the (simulated) climate computer connects. */
+  connected: boolean;
   /** Simulated site time of the latest update, epoch ms. */
   updatedAt: number;
   compartments: Record<CompartmentId, CompartmentClimate>;
@@ -21,6 +23,8 @@ export interface LiveClimateOptions {
   /** Shortest and longest delay between sensor updates, ms. Defaults to 3–5 s. */
   minInterval?: number;
   maxInterval?: number;
+  /** Simulated connection delay before the first data arrives, ms. Default 800. */
+  connectDelay?: number;
 }
 
 /**
@@ -30,8 +34,15 @@ export interface LiveClimateOptions {
  * rates). Updates pause while the tab is hidden and resume immediately when it is visible again.
  * The 5-minute history is rebuilt only when a new 5-minute slot starts.
  */
-export function useLiveClimate({ minInterval = 3000, maxInterval = 5000 }: LiveClimateOptions = {}): LiveClimate {
+export function useLiveClimate({ minInterval = 3000, maxInterval = 5000, connectDelay = 800 }: LiveClimateOptions = {}): LiveClimate {
   const [now, setNow] = useState(siteNow);
+  const [connected, setConnected] = useState(connectDelay <= 0);
+
+  useEffect(() => {
+    if (connectDelay <= 0) return;
+    const t = setTimeout(() => setConnected(true), connectDelay);
+    return () => clearTimeout(t);
+  }, [connectDelay]);
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -80,6 +91,6 @@ export function useLiveClimate({ minInterval = 3000, maxInterval = 5000 }: LiveC
         return [c.id, { history, current, hourAgo: sample(c.id, now - HOUR) }];
       }),
     ) as Record<CompartmentId, CompartmentClimate>;
-    return { updatedAt: now, compartments };
-  }, [now, histories]);
+    return { connected, updatedAt: now, compartments };
+  }, [connected, now, histories]);
 }

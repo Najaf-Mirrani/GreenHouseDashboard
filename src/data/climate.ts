@@ -91,8 +91,8 @@ const SCENARIOS: Record<CompartmentId, Scenario> = {
     tempBiasNight: -0.05,
     humidityBase: 80,
     humidityNightRise: 3.5,
-    humidityEvent: { add: 7, window: [13.3, 14.2, 16.5, 17.5] },
-    co2Dip: { to: 640, window: [11.5, 12.5, 16, 17] },
+    humidityEvent: { add: 7, window: [12.8, 13.8, 16.5, 17.5] },
+    co2Dip: { to: 640, window: [13.4, 14.1, 16, 17] },
     co2Night: 430,
     lampsOn: [3.5, 17],
     lampPar: 200,
@@ -165,8 +165,9 @@ export function sample(id: CompartmentId, time: number, live = false): Reading {
   const slow = (key: MetricKey) => sensorNoise(seeds[key], time, 40 * MINUTE);
   const fast = (key: MetricKey) => (live ? smoothNoise(seeds[key] + 7, time, 8_000) * LIVE_JITTER[key] : 0);
 
-  // Air temperature lags its target by ~35 minutes.
-  const lagged = targetTemperature((h - 0.6 + 24) % 24, sp);
+  // Air temperature follows its target with inertia: average of the target over the last 75 min.
+  let lagged = 0;
+  for (let k = 0; k < 6; k++) lagged += targetTemperature((h - 0.25 * k + 24) % 24, sp) / 6;
   const bias = lerp(s.tempBiasDay, s.tempBiasNight, nightFactor(h));
   const temperature = lagged + bias + slow('temperature') * 0.35 + fast('temperature');
 
