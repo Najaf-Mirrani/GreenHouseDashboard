@@ -15,6 +15,8 @@ interface DialogProps {
   footer?: ReactNode;
   /** Element focused when the dialog opens. Defaults to the first focusable element. */
   initialFocusRef?: RefObject<HTMLElement | null>;
+  /** Element focused after closing. Defaults to the element that had focus before opening. */
+  finalFocusRef?: RefObject<HTMLElement | null>;
 }
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea, [tabindex]:not([tabindex="-1"])';
@@ -23,15 +25,17 @@ const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), selec
  * Modal dialog: traps focus, closes on Escape or backdrop click, returns focus to the trigger,
  * and makes the rest of the app inert while open.
  */
-export function Dialog({ open, onClose, title, description, icon, children, footer, initialFocusRef }: DialogProps) {
+export function Dialog({ open, onClose, title, description, icon, children, footer, initialFocusRef, finalFocusRef }: DialogProps) {
   const titleId = useId();
   const descId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
+  const finalFocusRefRef = useRef(finalFocusRef);
 
   useEffect(() => {
     onCloseRef.current = onClose;
-  }, [onClose]);
+    finalFocusRefRef.current = finalFocusRef;
+  }, [onClose, finalFocusRef]);
 
   useEffect(() => {
     if (!open) return;
@@ -70,7 +74,9 @@ export function Dialog({ open, onClose, title, description, icon, children, foot
       document.removeEventListener('keydown', onKeyDown);
       if (root) root.inert = false;
       document.body.style.overflow = overflow;
-      previouslyFocused?.focus();
+      // Read at close time: the caller may pick the target while the dialog is open.
+      const target = finalFocusRefRef.current?.current ?? previouslyFocused;
+      target?.focus();
     };
   }, [open, initialFocusRef]);
 

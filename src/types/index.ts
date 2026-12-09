@@ -60,6 +60,8 @@ export interface Alarm {
   /** What it is compared against, e.g. "limit 85 %". */
   reference: string;
   compartmentId: CompartmentId;
+  /** The live measurement this alarm watches, if any. */
+  metric?: MetricKey;
   status: AlarmStatus;
   startedAt: number;
   /** Set once resolved; active alarms use the live clock for their duration. */

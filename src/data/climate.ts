@@ -153,6 +153,14 @@ const LIVE_JITTER: Record<MetricKey, number> = {
   window: 0.4,
 };
 
+/** PAR from the grow lights (µmol/m²/s) at `time`; the rest of the measured light is sun. */
+export function lampPar(id: CompartmentId, time: number): number {
+  const s = SCENARIOS[id];
+  if (!s.lampsOn) return 0;
+  const [on, off] = s.lampsOn;
+  return s.lampPar * trapezoid(hourOfDay(time), on, on + 0.15, off, off + 0.15);
+}
+
 /**
  * Measured values for a compartment at `time`.
  * Set `live` to add a few-second jitter so the current value visibly updates.
@@ -180,7 +188,7 @@ export function sample(id: CompartmentId, time: number, live = false): Reading {
   if (s.co2Dip) co2 = lerp(co2, s.co2Dip.to + slow('co2') * 8, trapezoid(h, ...s.co2Dip.window));
   co2 += fast('co2');
 
-  const lamps = s.lampsOn ? s.lampPar * trapezoid(h, s.lampsOn[0], s.lampsOn[0] + 0.15, s.lampsOn[1], s.lampsOn[1] + 0.15) : 0;
+  const lamps = lampPar(id, time);
   const sun = s.solarPeak * Math.max(0, Math.sin((Math.PI * (h - 9.5)) / 7));
   const light = Math.max(0, lamps + sun * (1 + slow('light') * 0.08) + (lamps + sun > 0 ? fast('light') : 0));
 

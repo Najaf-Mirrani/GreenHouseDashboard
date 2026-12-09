@@ -13,6 +13,8 @@
   }
 
   html {
+    /* Keep the layout still when a dialog locks scrolling. */
+    scrollbar-gutter: stable;
     -webkit-text-size-adjust: 100%;
   }
 

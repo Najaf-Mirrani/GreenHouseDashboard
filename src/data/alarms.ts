@@ -30,6 +30,7 @@ export function initialAlarms(now: number): Alarm[] {
       reading: '87 % RH',
       reference: 'limit 85 %',
       compartmentId: 'c2',
+      metric: 'humidity',
       status: 'active',
       startedAt: at(0, 14, 20),
     },
