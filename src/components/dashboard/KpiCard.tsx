@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import type { Status } from '@/types';
 import { Badge } from '@/components/ui/Badge';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -58,6 +58,7 @@ export function KpiCard({
   trendReference,
   className,
 }: KpiCardProps) {
+  const titleId = useId();
   if (status === 'loading') {
     return (
       <section aria-busy="true" aria-label={`${label}, loading`} className={cn(cardBase, className)}>
@@ -75,8 +76,8 @@ export function KpiCard({
 
   const tone = statusTone(status);
   return (
-    <section className={cn(cardBase, CARD_STATUS[status], className)} data-status={status}>
-      <h2 className="flex items-center gap-2 text-body font-semibold text-text-2">
+    <section aria-labelledby={titleId} className={cn(cardBase, CARD_STATUS[status], className)} data-status={status}>
+      <h2 id={titleId} className="flex items-center gap-2 text-body font-semibold text-text-2">
         <span className="flex text-text-3">{icon}</span>
         {label}
       </h2>
