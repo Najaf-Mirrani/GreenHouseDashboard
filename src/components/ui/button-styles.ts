@@ -9,15 +9,15 @@ export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
 export type ButtonSize = 'sm' | 'md' | 'touch' | 'lg';
 
 const base =
-  'inline-flex items-center justify-center gap-2 rounded-md border border-transparent font-semibold whitespace-nowrap no-underline ' +
+  'inline-flex items-center justify-center gap-2 rounded-md border font-semibold whitespace-nowrap no-underline ' +
   'transition-colors duration-100 cursor-pointer select-none focus-ring ' +
   'disabled:cursor-not-allowed disabled:bg-disabled-bg disabled:text-disabled-text disabled:border-transparent';
 
 const variants: Record<ButtonVariant, string> = {
-  primary: 'bg-brand text-brand-on hover:bg-brand-hover active:bg-brand-press',
+  primary: 'border-transparent bg-brand text-brand-on hover:bg-brand-hover active:bg-brand-press',
   secondary: 'bg-surface text-text border-border-strong hover:bg-surface-2 hover:border-text-3 active:bg-surface-3',
-  ghost: 'bg-transparent text-brand-text hover:bg-brand-weak active:bg-surface-3',
-  danger: 'bg-danger text-white hover:bg-danger-hover active:bg-danger-press',
+  ghost: 'border-transparent bg-transparent text-brand-text hover:bg-brand-weak active:bg-surface-3',
+  danger: 'border-transparent bg-danger text-white hover:bg-danger-hover active:bg-danger-press',
 };
 
 const sizes: Record<ButtonSize, string> = {

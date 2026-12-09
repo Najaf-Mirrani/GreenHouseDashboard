@@ -49,7 +49,7 @@ export function TopBar({ selectedId, statuses, onSelect }: TopBarProps) {
           onChange={onSelect}
         />
 
-        <div className="ml-auto hidden items-center gap-2 lg:flex desktop:gap-2.5" aria-label="Outside conditions" role="group">
+        <div className="ml-auto hidden items-center gap-2 lg:flex desktop:hidden wide:flex wide:gap-2.5" aria-label="Outside conditions" role="group">
           <Cloud size={22} aria-hidden="true" className="flex-none text-text-3" />
           <div>
             <div className="whitespace-nowrap font-semibold tabular">
@@ -65,7 +65,7 @@ export function TopBar({ selectedId, statuses, onSelect }: TopBarProps) {
           </div>
         </div>
 
-        <div className="ml-auto flex items-center gap-2 lg:ml-0">
+        <div className="ml-auto flex items-center gap-2 lg:ml-0 desktop:ml-auto wide:ml-0">
           <Button
             variant="ghost"
             size="md"

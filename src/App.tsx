@@ -6,6 +6,7 @@ import { ClimateControl } from '@/pages/ClimateControl';
 import { NotFound } from '@/pages/NotFound';
 import { Overview } from '@/pages/Overview';
 import { Placeholder } from '@/pages/Placeholder';
+import { UiKit } from '@/pages/UiKit';
 
 const router = createBrowserRouter([
   {
@@ -17,6 +18,7 @@ const router = createBrowserRouter([
       { path: 'irrigation', element: <Placeholder title="Irrigation" /> },
       { path: 'reports', element: <Placeholder title="Reports" /> },
       { path: 'settings', element: <Placeholder title="Settings" /> },
+      { path: 'ui', element: <UiKit /> },
       { path: '*', element: <NotFound /> },
     ],
   },

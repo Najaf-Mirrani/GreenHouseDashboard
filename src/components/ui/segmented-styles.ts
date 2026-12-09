@@ -1,5 +1,5 @@
 /** Shared look of the segmented control and segmented tabs (design: `.seg`, `.seg-item`). */
-export const segTrack = 'inline-flex flex-none items-center gap-0.5 rounded-toast border border-border bg-surface-3 p-[3px]';
+export const segTrack = 'inline-flex w-fit max-w-full flex-none items-center gap-0.5 rounded-toast border border-border bg-surface-3 p-[3px]';
 
 export const segItem =
   'inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-seg border-0 bg-transparent font-medium text-text-2 cursor-pointer ' +
