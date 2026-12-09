@@ -67,6 +67,7 @@ export function initialAlarms(now: number): Alarm[] {
       startedAt: a2478,
       resolvedAt: resolved(a2478, 48),
       acknowledgedBy: 'P. de Vries',
+      acknowledgedAt: a2478 + 6 * MINUTE,
     },
     {
       id: 'A-2477',
@@ -91,6 +92,7 @@ export function initialAlarms(now: number): Alarm[] {
       startedAt: a2476,
       resolvedAt: resolved(a2476, 80),
       acknowledgedBy: 'S. Bakker',
+      acknowledgedAt: a2476 + 9 * MINUTE,
     },
     {
       id: 'A-2475',
@@ -103,6 +105,7 @@ export function initialAlarms(now: number): Alarm[] {
       startedAt: a2475,
       resolvedAt: resolved(a2475, 26),
       acknowledgedBy: 'R. Visser',
+      acknowledgedAt: a2475 + 3 * MINUTE,
     },
     {
       id: 'A-2474',
@@ -137,6 +140,7 @@ export function initialAlarms(now: number): Alarm[] {
       startedAt: a2472,
       resolvedAt: resolved(a2472, 55),
       acknowledgedBy: 'M. Jansen',
+      acknowledgedAt: a2472 + 6 * MINUTE,
     },
   ];
 }
