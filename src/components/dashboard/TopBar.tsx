@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { COMPARTMENTS, CURRENT_USER, SITE, SUN, WEATHER } from '@/data/site';
 import { isNight } from '@/data/twin';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { LanguageSwitcher } from './LanguageSwitcher';
 import { useTheme } from '@/hooks/useTheme';
 import { formatClock, formatNumber } from '@/lib/format';
 import { Logo } from './Logo';
@@ -204,6 +205,7 @@ export function TopBar({ time, onSelectCompartment }: TopBarProps) {
           </div>
         </div>
 
+        <LanguageSwitcher />
         <Button
           variant="ghost"
           size="md"

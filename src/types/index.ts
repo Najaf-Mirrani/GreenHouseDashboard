@@ -14,7 +14,7 @@ export interface Compartment {
   /** Crop week. */
   week: number;
   areaHa: number;
-  plantedOn: string;
+  plantedOn: { month: number; day: number };
 }
 
 /** The five live measurements shown as KPI cards. */

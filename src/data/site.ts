@@ -25,10 +25,10 @@ export const WEATHER = {
 } as const;
 
 export const COMPARTMENTS: readonly Compartment[] = [
-  { id: 'c1', number: 1, crop: 'Tomato', variety: 'Merlice', week: 49, areaHa: 1.1, plantedOn: '14 Aug' },
-  { id: 'c2', number: 2, crop: 'Tomato', variety: 'Merlice', week: 49, areaHa: 1.1, plantedOn: '14 Aug' },
-  { id: 'c3', number: 3, crop: 'Cucumber', variety: 'Hi Jack', week: 49, areaHa: 1.0, plantedOn: '2 Nov' },
-  { id: 'c4', number: 4, crop: 'Chrysant', variety: 'Baltica', week: 49, areaHa: 1.0, plantedOn: '21 Oct' },
+  { id: 'c1', number: 1, crop: 'Tomato', variety: 'Merlice', week: 49, areaHa: 1.1, plantedOn: { month: 8, day: 14 } },
+  { id: 'c2', number: 2, crop: 'Tomato', variety: 'Merlice', week: 49, areaHa: 1.1, plantedOn: { month: 8, day: 14 } },
+  { id: 'c3', number: 3, crop: 'Cucumber', variety: 'Hi Jack', week: 49, areaHa: 1.0, plantedOn: { month: 11, day: 2 } },
+  { id: 'c4', number: 4, crop: 'Chrysant', variety: 'Baltica', week: 49, areaHa: 1.0, plantedOn: { month: 10, day: 21 } },
 ];
 
 export const DEFAULT_COMPARTMENT: CompartmentId = 'c2';

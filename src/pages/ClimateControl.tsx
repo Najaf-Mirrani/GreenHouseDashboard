@@ -22,7 +22,7 @@ import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useSetpointDraft } from '@/hooks/useSetpointDraft';
 import { useSiteTwin } from '@/hooks/useSiteTwin';
 import { hourOfDay, isoWeek, MINUTE, siteNow } from '@/lib/clock';
-import { formatClock, formatNumber, withUnit } from '@/lib/format';
+import { formatClock, formatNumber, withUnit, formatMonthDay } from '@/lib/format';
 import { cn } from '@/lib/cn';
 
 /** The six condition tiles shown next to the twin, in the design's order. */
@@ -113,7 +113,7 @@ function ClimateHeader({ compartment, onSelect }: { compartment: Compartment; on
           Compartment {compartment.number} · {compartment.crop} ({compartment.variety})
         </h1>
         <p className="mt-1 text-text-3">
-          Week {isoWeek(updatedAt)} · planted {compartment.plantedOn} · {formatNumber(compartment.areaHa, 1)} ha · automatic control
+          Week {isoWeek(updatedAt)} · planted {formatMonthDay(compartment.plantedOn.month, compartment.plantedOn.day)} · {formatNumber(compartment.areaHa, 1)} ha · automatic control
         </p>
       </div>
       <div role="group" aria-label="Compartment" className="inline-flex max-w-full flex-wrap rounded-md border border-border bg-surface-2 p-[3px]">

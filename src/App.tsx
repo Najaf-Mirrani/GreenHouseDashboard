@@ -1,4 +1,5 @@
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { AppShell } from '@/components/dashboard/AppShell';
 import { GreenhouseProvider } from '@/state/GreenhouseProvider';
 import { AppLoading } from '@/pages/AppLoading';
@@ -27,9 +28,12 @@ const router = createBrowserRouter([
 ]);
 
 export function App() {
+  const { i18n } = useTranslation();
   return (
     <GreenhouseProvider>
-      <RouterProvider router={router} />
+      {/* A language change remounts the pages so every computed label is rebuilt. Shared state
+          (setpoints, acknowledged alarms) lives in the provider above and is kept. */}
+      <RouterProvider key={i18n.language} router={router} />
     </GreenhouseProvider>
   );
 }
