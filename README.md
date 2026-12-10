@@ -14,6 +14,7 @@ A head grower checks the climate many times a day, often on a tablet in the gree
 
 - **Status is never colour alone.** Every state has an icon shape and a word (Normal, Warning, Alarm), and passes WCAG AA in light and dark.
 - **Nothing reaches the climate computer by accident.** Setpoint changes are validated as you type, collected as pending changes, and applied only after a review dialog.
+- **See where, not just what.** The digital twin puts every alarm on the sensor or valve it comes from, and previews what a setpoint change will do before it is applied.
 - **Touch first below 1280 px.** Controls grow to 44–48 px and the layout moves to a rail sidebar (tablet) or a bottom tab bar (phone).
 
 ## Pages
@@ -34,6 +35,45 @@ A head grower checks the climate many times a day, often on a tablet in the gree
 </p>
 
 The live data is simulated. A seeded noise model produces realistic, repeatable climate curves per compartment, with a humidity alarm in C2, a CO₂ warning and a heating-pipe problem in C4. New readings arrive every 3–5 s, as a polling controller would send them. The simulated site clock starts at 14:32, so the first screen matches the design.
+
+## Digital twin: 3D and 2D
+
+The V2 design turns the dashboard around a digital twin of the site. Every view of it is live: colours, values and markers follow the simulated climate feed.
+
+### Site twin on the Overview
+
+| 3D twin | 2D plan |
+| --- | --- |
+| ![3D twin of the site](docs/screenshots/twin-3d.png) | ![2D plan of the site](docs/screenshots/twin-2d.png) |
+
+- **3D twin:** an isometric view of the four compartments with their crops (tomato on high wire, cucumber, chrysanthemum beds), roof vents, energy screens, heating pipes, CO₂ lines, sensors, the heat buffer and the CO₂ tank.
+  - Each compartment glows in its status colour. The alarm glow pulses unless reduced motion is on.
+  - Alarm markers sit on the exact sensor or valve and show what is wrong and for how long.
+  - Hovering or focusing a compartment lifts it and shows a tooltip with its readings, vents and screen. Clicking selects it, and the KPIs and chart below follow the selection.
+  - Scene layers (plants, screens, heating, CO₂, sensors) can be switched off, and the camera can zoom in, zoom out and reset.
+  - The scene follows the site clock: before sunrise (08:41) and after sunset (16:29) it switches to a night scene with grow lights and lit roofs.
+- **2D plan:** the same site as a floor plan with one tile per compartment. Each tile shows temperature against target, humidity, CO₂, vents and screen, plus a pin where the alarm is. Tablets start in the 2D plan, as does anyone with reduced motion; the choice is remembered.
+- **Compartment list and climate assistant:** the list mirrors the twin (hover in one highlights the other). The assistant suggests a fix for the selected compartment, such as lowering the humidity limit in C2, and opens Climate Control with that change filled in. Nothing changes until you approve it.
+
+<p align="center">
+  <img src="docs/screenshots/twin-3d-dark.png" alt="3D twin in dark mode" width="80%">
+</p>
+
+### Compartment twin on Climate Control
+
+| Preview of pending changes | Confirmation with the predicted effect |
+| --- | --- |
+| ![Compartment twin previewing setpoint changes](docs/screenshots/climate-preview.png) | ![Confirm dialog with the predicted effect](docs/screenshots/climate-confirm.png) |
+
+A zoomed twin of one compartment shows its sensor boxes, vents, energy screen, pipe rail and CO₂ readings as labelled hotspots. When you move a setpoint, it switches to **Preview changes**: the roof vents open, the energy screen pulls back and the pipe rail warms in the scene. Changed hotspots turn blue and read "18 % → 26 %". Below the scene, four cells give the predicted vents, pipe temperature, humidity in 40 minutes and gas use. The rule-of-thumb model is in `predictEffect` (`src/data/twin.ts`) and is unit-tested against the design's numbers. The confirmation dialog repeats the prediction before anything is sent.
+
+### Location map on Alarms
+
+| 3D site map | 2D plan |
+| --- | --- |
+| <img src="docs/screenshots/alarms-location-3d.png" alt="Alarm location on the 3D site map" width="300"> | <img src="docs/screenshots/alarms-location-2d.png" alt="Alarm location on the 2D plan" width="300"> |
+
+Selecting an alarm in the log moves a marker to where it is on a small 3D site map or a 2D plan, next to its details, Acknowledge and **Open in twin**, which jumps to that compartment on the Overview.
 
 ## Tech stack
 
@@ -63,13 +103,17 @@ src/
   data/          Mock generator and pure domain logic: climate model, KPIs, chart series,
                  setpoint validation, psychrometrics, alarm filters, twin status and
                  the setpoint preview model (all unit-tested)
-  hooks/         useLiveClimate, useTheme, useSetpointDraft, useGreenhouse, useElementWidth
+  hooks/         useLiveClimate, useTheme, useSetpointDraft, useGreenhouse, useSiteTwin,
+                 useTwinView, useMediaQuery, useElementWidth
   state/         Reducer + context for setpoints, alarms and the selected compartment
   styles/        tokens.css (design, scene and motion tokens), twin.css (scene materials), index.css
-scripts/
-  extract-twin.mjs  Turns the isometric SVG scenes in the design files into compact scene data
   lib/           Formatting, site clock, seeded noise
   types/         Domain types
+scripts/
+  extract-twin.mjs  Turns the isometric SVG scenes in the design files into compact scene data
+design/            The Claude Design artboards: V1 pages and the V2 digital-twin pages
+                   (V2Overview, V2OverviewTablet, V2OverviewDark, V2Climate, V2ClimateConfirm,
+                   V2ClimateTablet, V2Alarms, V2AlarmsTablet, V2DesignSystem)
 ```
 
 Rules followed throughout:
@@ -79,7 +123,7 @@ Rules followed throughout:
 
 Every UI primitive and its states can be viewed at **`/ui`**.
 
-### The digital twin
+### How the twin is built
 
 The twin is drawn as SVG, not WebGL. The design files contain the isometric scenes as precomputed SVG, so `scripts/extract-twin.mjs` lifts them out into compact node trees (`src/components/twin/scenes/`). The parts that change at runtime, such as status glows, crop colours, vent angles and the energy-screen position, are `{{placeholders}}` that `SceneSvg` fills in. Static parts are rendered once and cached. This keeps the scenes pixel-accurate to the design, about 13 kB gzipped each, accessible (labels and markers are real buttons), and printable. Run `node scripts/extract-twin.mjs` after the design files change.
 
@@ -106,6 +150,8 @@ colors: { surface: { DEFAULT: v('surface'), 2: v('surface-2') }, brand: { text: 
 | Radius, shadows | `rounded-sm/md/lg`, `rounded-seg`, `shadow-sm/md/lg` |
 | Breakpoints (1440 desktop, 1024 tablet artboards) | `tablet` 768, `lg` 1024, `desktop` 1280, `wide` 1440 |
 | Focus ring | `focus-ring`, `focus-ring-inset`, `focus-within-field` component classes |
+| Scene tokens (glass, roof, leaves, pipes, CO₂, screens, sky, LEDs) | `--sc-*` variables used by the `.s-*` scene classes in `twin.css`, with their own dark values |
+| Motion tokens (instant → scene, pulse; standard/enter/exit/pop easing) | `--motion-*` and `--ease-*`, set to 0 ms under `prefers-reduced-motion` |
 
 Charts use the same variables directly (`stroke="var(--series-1)"`), so they switch theme with the rest of the page without re-rendering. Dark mode is a class on `<html>`, set before first paint from the saved choice or `prefers-color-scheme`.
 
@@ -119,7 +165,9 @@ Charts use the same variables directly (`stroke="var(--series-1)"`), so they swi
 - Form fields have labels, and errors are linked with `aria-describedby` and `aria-invalid`.
 - Status changes are announced through polite live regions.
 - The chart has a hidden data table and a summary, and the sparklines are decorative.
-- `prefers-reduced-motion` is respected.
+- The twin is never the only way in: every compartment in the scene is a labelled button that you can reach with Tab, the same data is in the compartment list and the 2D plan, and each scene has a text description.
+- Status in the twin uses icon shapes and words as well as colour, in the glows, labels, markers and tooltips.
+- `prefers-reduced-motion` is respected: the 2D plan becomes the default, and the drift, pulses and scene transitions stop.
 
 ## Running locally
 
@@ -139,5 +187,6 @@ npm run preview    # serve the production build
 - **Real-time data over WebSockets:** replace the simulated feed (`useLiveClimate`) with a socket subscription per compartment, with reconnect/backoff and a stale-data state. The hook's interface (`connected`, `updatedAt`, readings) stays the same.
 - **Auth and roles:** sign-in plus role-based permissions. A viewer only sees data, a grower can change setpoints, and an admin manages compartments. The server must confirm and audit every setpoint change.
 - **i18n:** most growers using this kind of software work in Dutch, so the app should be translated. Number and unit formatting already goes through one module (`lib/format.ts`), which makes it a natural place to plug in a locale.
-- **More of the product:** the Heating, Ventilation, Screens and CO₂ tabs, plus Irrigation and Reports, are placeholders. A warning before leaving with unsaved setpoint changes is also still missing.
+- **More of the product:** detailed heating, ventilation, screen and CO₂ settings, plus Irrigation and Reports, are not built yet. A warning before leaving with unsaved setpoint changes is also still missing.
+- **A twin from real geometry:** the scenes are fixed isometric drawings from the design. For other sites, generate them from the greenhouse layout, or move to WebGL (React Three Fiber) for a free camera, while keeping the 2D plan as the accessible view.
 - **Testing:** add Playwright end-to-end tests and visual regression tests against the design artboards.

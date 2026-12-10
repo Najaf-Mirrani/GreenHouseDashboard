@@ -44,6 +44,7 @@ export function ConfirmSetpointsDialog({
       onClose={onCancel}
       initialFocusRef={applyRef}
       finalFocusRef={finalFocusRef}
+      widthClassName={prediction ? 'w-[600px]' : undefined}
       icon={
         <span className="flex h-10 w-10 flex-none items-center justify-center rounded-toast bg-info-bg text-info">
           <SlidersHorizontal size={20} aria-hidden="true" />

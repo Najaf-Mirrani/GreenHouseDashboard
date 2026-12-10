@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
+import { cn } from '@/lib/cn';
 import { Button } from './Button';
 
 interface DialogProps {
@@ -17,6 +18,8 @@ interface DialogProps {
   initialFocusRef?: RefObject<HTMLElement | null>;
   /** Element focused after closing. Defaults to the element that had focus before opening. */
   finalFocusRef?: RefObject<HTMLElement | null>;
+  /** Width class; 560 px by default. */
+  widthClassName?: string;
 }
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea, [tabindex]:not([tabindex="-1"])';
@@ -25,7 +28,7 @@ const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), selec
  * Modal dialog: traps focus, closes on Escape or backdrop click, returns focus to the trigger,
  * and makes the rest of the app inert while open.
  */
-export function Dialog({ open, onClose, title, description, icon, children, footer, initialFocusRef, finalFocusRef }: DialogProps) {
+export function Dialog({ open, onClose, title, description, icon, children, footer, initialFocusRef, finalFocusRef, widthClassName = 'w-[560px]' }: DialogProps) {
   const titleId = useId();
   const descId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
@@ -97,7 +100,7 @@ export function Dialog({ open, onClose, title, description, icon, children, foot
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={description ? descId : undefined}
-        className="w-[560px] max-w-full rounded-lg border border-border bg-surface text-text shadow-lg"
+        className={cn(widthClassName, 'max-w-full rounded-lg border border-border bg-surface text-text shadow-lg')}
       >
         <div className="flex items-start gap-4 px-6 pt-6">
           {icon}

@@ -63,11 +63,11 @@ function Hot({ at, code, children, tone }: { at: readonly [number, number]; code
   );
 }
 
-function Pred({ label, value, sub }: { label: string; value: string; sub?: string }) {
+function Pred({ label, value, sub, compact }: { label: string; value: string; sub?: string; compact?: boolean }) {
   return (
     <div className="flex min-w-0 flex-col gap-0.5 rounded-[10px] border border-border bg-surface-2 px-3 py-2.5">
       <dt className="text-caption text-text-3">{label}</dt>
-      <dd className="m-0 text-body-lg font-bold leading-[22px] tabular">{value}</dd>
+      <dd className={cn('m-0 font-bold tabular', compact ? 'text-body leading-5' : 'text-body-lg leading-[22px]')}>{value}</dd>
       {sub && <dd className="m-0 text-caption text-text-3">{sub}</dd>}
     </div>
   );
@@ -79,19 +79,21 @@ export function PredictionCells({ prediction, changeCount, humidityLimit, compac
   const any = changeCount > 0;
   const rh = any ? `${p.humidity.from} % → ≈ ${p.humidity.to} %` : `${p.humidity.from} %`;
   return (
-    <dl className={cn('m-0 grid grid-cols-2 tablet:grid-cols-4', compact ? 'gap-2' : 'gap-3')}>
+    <dl className={cn('m-0 grid grid-cols-2', compact ? 'gap-2' : 'gap-3 tablet:grid-cols-4')}>
       <Pred
+        compact={compact}
         label={compact ? 'Roof vents' : 'Roof vents (lee)'}
         value={arrowText(p.vents, '%')}
         sub={compact ? undefined : p.vents.to >= 25 ? 'CO₂ dosing pauses above 25 %' : 'Leeward side'}
       />
-      <Pred label="Pipe rail" value={arrowText(p.pipe, '°C')} sub={compact ? undefined : 'Setpoint follows day temperature'} />
+      <Pred compact={compact} label="Pipe rail" value={arrowText(p.pipe, '°C')} sub={compact ? undefined : 'Setpoint follows day temperature'} />
       <Pred
+        compact={compact}
         label={compact ? 'Humidity · 40 min' : 'Humidity in 40 min'}
         value={rh}
         sub={compact ? undefined : any ? (p.humidity.to <= humidityLimit ? 'Back under the limit' : 'Still above the limit') : `Limit ${humidityLimit} %`}
       />
-      <Pred label="Gas use" value={any ? p.gas.text : '±0 %'} sub={compact ? undefined : 'vs. current strategy'} />
+      <Pred compact={compact} label="Gas use" value={any ? p.gas.text : '±0 %'} sub={compact ? undefined : 'vs. current strategy'} />
     </dl>
   );
 }

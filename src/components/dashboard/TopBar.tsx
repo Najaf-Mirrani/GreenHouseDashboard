@@ -46,14 +46,14 @@ function SiteSwitcher() {
   }, [open]);
 
   return (
-    <div ref={ref} className="relative min-w-0">
+    <div ref={ref} className="relative flex min-w-0 desktop:flex-none">
       <button
         type="button"
         aria-expanded={open}
         aria-controls={menuId}
         aria-label={`Switch site: ${SITE.name}, ${SITE.location}`}
         onClick={() => setOpen((o) => !o)}
-        className="flex h-12 min-w-0 max-w-full cursor-pointer items-center gap-2 rounded-md border-0 bg-transparent px-2 text-left text-text transition-colors hover:bg-brand-weak focus-ring desktop:h-11"
+        className="flex h-12 min-w-0 cursor-pointer items-center gap-2 rounded-md border-0 bg-transparent px-2 text-left text-text transition-colors hover:bg-brand-weak focus-ring desktop:h-11"
       >
         <span className="flex min-w-0 flex-col">
           <span className="truncate text-body-lg font-semibold">
@@ -159,14 +159,14 @@ export function TopBar({ time, onSelectCompartment }: TopBarProps) {
 
   return (
     <header className="sticky top-0 z-nav border-b border-border bg-surface">
-      <div className="relative flex min-h-header-touch items-center gap-3 px-4 tablet:px-6 desktop:min-h-header desktop:gap-5 desktop:px-8">
+      <div className="relative flex min-h-header-touch items-center gap-3 px-4 tablet:px-6 desktop:min-h-header desktop:gap-4 desktop:px-8">
         <span className="flex-none rounded-md bg-side-bg p-1.5 tablet:hidden">
           <Logo withWordmark={false} />
         </span>
 
         <SiteSwitcher />
 
-        {desktop && <div className="ml-2 w-[340px]">{searchField}</div>}
+        {desktop && <div className="ml-2 w-[340px] min-w-[200px]">{searchField}</div>}
 
         <Button
           variant="secondary"
