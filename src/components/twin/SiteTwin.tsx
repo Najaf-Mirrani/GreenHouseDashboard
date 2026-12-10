@@ -90,7 +90,9 @@ export function SiteTwin({ summaries, markers, selectedId, onSelect, suggestion,
   const clock = formatClock(time);
 
   const scene3d = (
-    <div className="twin-drift absolute inset-0 flex items-center justify-center">
+    // The drift animation makes this layer its own stacking context, so it is lifted above the
+    // controls and legend (z-4) while a tooltip is open; otherwise the tooltip would sit under them.
+    <div className={cn('twin-drift absolute inset-0 flex items-center justify-center', tip && 'z-[5]')}>
       <div className="twin-cam relative w-full" style={{ transform: `scale(${zoom})` }}>
         <SceneSvg scene={night ? SITE_NIGHT : SITE_DAY} bindings={bindings} className={sceneClass} />
 

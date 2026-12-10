@@ -39,7 +39,7 @@ export interface TwinPlacement {
 export const TWIN_PLACEMENT: Record<CompartmentId, TwinPlacement> = {
   c1: { label: [37.95, 26.43], hit: [20.36, 17.0], tip: 'c-dn', mapLabel: [38.0, 27.5], plan: { row: 1, col: 1 } },
   c2: { label: [63.6, 38.17], hit: [46.02, 28.75], tip: 'c-dn', mapLabel: [63.5, 39.1], plan: { row: 1, col: 2 } },
-  c3: { label: [24.83, 42.06], hit: [7.25, 32.64], tip: 'l-up', mapLabel: [25.0, 43.0], plan: { row: 3, col: 1 } },
+  c3: { label: [24.83, 42.06], hit: [7.25, 32.64], tip: 'l-dn', mapLabel: [25.0, 43.0], plan: { row: 3, col: 1 } },
   c4: { label: [50.48, 53.81], hit: [32.9, 44.38], tip: 'c-up', mapLabel: [50.5, 54.6], plan: { row: 3, col: 2 } },
 };
 

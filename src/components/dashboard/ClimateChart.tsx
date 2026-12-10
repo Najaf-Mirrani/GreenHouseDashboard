@@ -352,24 +352,27 @@ function Stat({ label, value }: { label: string; value: string }) {
 function DataTable({ points, view, referenceKind }: { points: ChartPoint[]; view: MetricView; referenceKind: 'target' | 'limit' | null }) {
   const hourly = points.filter((_, i) => i % 12 === 0 || i === points.length - 1);
   return (
-    <table className="sr-only">
-      <caption>{view.title}, hourly values</caption>
-      <thead>
-        <tr>
-          <th scope="col">Time</th>
-          <th scope="col">Measured</th>
-          {referenceKind && <th scope="col">{referenceKind === 'limit' ? 'Limit' : 'Target'}</th>}
-        </tr>
-      </thead>
-      <tbody>
-        {hourly.map((p) => (
-          <tr key={p.time}>
-            <th scope="row">{formatClock(p.time)}</th>
-            <td>{fmt(p.value, view)}</td>
-            {referenceKind && <td>{p.reference !== null ? fmt(p.reference, view) : '—'}</td>}
+    // Tables ignore the 1 px height of sr-only and would stretch the page, so hide a wrapper instead.
+    <div className="sr-only">
+      <table>
+        <caption>{view.title}, hourly values</caption>
+        <thead>
+          <tr>
+            <th scope="col">Time</th>
+            <th scope="col">Measured</th>
+            {referenceKind && <th scope="col">{referenceKind === 'limit' ? 'Limit' : 'Target'}</th>}
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {hourly.map((p) => (
+            <tr key={p.time}>
+              <th scope="row">{formatClock(p.time)}</th>
+              <td>{fmt(p.value, view)}</td>
+              {referenceKind && <td>{p.reference !== null ? fmt(p.reference, view) : '—'}</td>}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
