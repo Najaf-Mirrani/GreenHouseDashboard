@@ -32,8 +32,8 @@ export function PlanView({ summaries, markers, selectedId, onSelect }: PlanViewP
       role="group"
       aria-label="2D plan of Site A"
       className={cn(
-        'relative flex flex-col gap-3 px-4 pb-28 pt-[76px]',
-        'sm:absolute sm:inset-0 sm:grid sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_96px] sm:grid-rows-[minmax(0,1fr)_28px_minmax(0,1fr)] sm:gap-x-4 sm:gap-y-0 sm:px-6 sm:pb-16 sm:pt-16',
+        'flex flex-col gap-4',
+        'sm:grid sm:grid-cols-2 sm:grid-rows-[auto_auto_auto] sm:gap-x-5 sm:gap-y-0',
       )}
     >
       {summaries.map((s) => {
@@ -51,7 +51,7 @@ export function PlanView({ summaries, markers, selectedId, onSelect }: PlanViewP
             onClick={() => onSelect(c.id)}
             style={{ gridRow: row, gridColumn: col }}
             className={cn(
-              'relative flex min-w-0 cursor-pointer flex-col gap-2 rounded-lg border-2 px-4 py-3.5 text-left text-text transition-shadow hover:shadow-md',
+              'relative flex min-w-0 cursor-pointer flex-col gap-3 rounded-lg border-2 px-5 py-4 text-left text-text transition-shadow hover:shadow-md',
               'focus-visible:shadow-[0_0_0_3px_var(--surface),0_0_0_6px_var(--focus)] focus-visible:outline-none',
               TILE_STATUS[s.status],
               sel && 'shadow-[0_0_0_3px_var(--sc-select)]',
@@ -69,7 +69,7 @@ export function PlanView({ summaries, markers, selectedId, onSelect }: PlanViewP
               <span className="text-text-3">°C</span>
               <span className="ml-auto text-caption text-text-3 tabular">target {formatNumber(s.target, 1)}</span>
             </span>
-            <span className="flex flex-wrap gap-x-3 text-caption text-text-2 tabular">
+            <span className="flex flex-wrap gap-x-4 gap-y-1 text-caption text-text-2 tabular">
               <span>
                 RH <b>{formatNumber(s.reading.humidity)} %</b>
               </span>
@@ -92,21 +92,21 @@ export function PlanView({ summaries, markers, selectedId, onSelect }: PlanViewP
         );
       })}
 
-      <div className="hidden items-center justify-center text-caption text-text-3 sm:flex" style={{ gridRow: 2, gridColumn: '1 / 3' }}>
+      {/* Central corridor between the two rows, with the shared equipment that feeds it. */}
+      <div className="hidden flex-wrap items-center gap-x-4 gap-y-2 py-4 text-caption text-text-3 sm:flex" style={{ gridRow: 2, gridColumn: '1 / 3' }}>
+        <span className="h-px min-w-6 flex-1 bg-border-strong" aria-hidden="true" />
         Central corridor · heating and CO₂ mains
-      </div>
-
-      <div className="hidden flex-col justify-center gap-3 sm:flex" style={{ gridRow: '1 / 4', gridColumn: 3 }}>
+        <span className="h-px min-w-6 flex-1 bg-border-strong" aria-hidden="true" />
         {[
           { ...SITE_EQUIPMENT.heatBuffer, icon: <Flame size={16} aria-hidden="true" />, color: 'var(--sc-pipe)' },
           { ...SITE_EQUIPMENT.co2Tank, icon: <Cloud size={16} aria-hidden="true" />, color: 'var(--sc-co2)' },
         ].map((e) => (
-          <div key={e.label} className="twin-glass p-2.5 text-center text-caption">
-            <span className="flex justify-center" style={{ color: e.color }}>
+          <span key={e.label} className="twin-glass inline-flex items-center gap-1.5 whitespace-nowrap px-2.5 py-1.5 text-text-2">
+            <span className="flex" style={{ color: e.color }}>
               {e.icon}
             </span>
-            {e.label} · {e.value}
-          </div>
+            {e.label} · <b className="tabular">{e.value}</b>
+          </span>
         ))}
       </div>
     </div>

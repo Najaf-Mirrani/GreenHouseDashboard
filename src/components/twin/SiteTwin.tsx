@@ -174,6 +174,7 @@ export function SiteTwin({ summaries, markers, selectedId, onSelect, suggestion,
   );
 
   if (!selected) return null;
+  const is3d = view === '3d';
 
   return (
     <section aria-labelledby="twin-title" className="overflow-hidden rounded-lg border border-border bg-surface shadow-sm desktop:grid desktop:grid-cols-[minmax(0,1fr)_340px]">
@@ -201,14 +202,15 @@ export function SiteTwin({ summaries, markers, selectedId, onSelect, suggestion,
         </div>
       </div>
 
-      <div className="twin-sky relative min-h-[360px] min-w-0 overflow-hidden tablet:min-h-[540px]">
+      {/* 3D: controls float over the scene. 2D: toolbar, plan and legend each get their own row. */}
+      <div className={cn('twin-sky relative min-w-0 overflow-hidden', is3d ? 'min-h-[360px] tablet:min-h-[540px]' : 'flex flex-col gap-5 p-4 sm:p-6')}>
         {view === '3d' ? (
           scene3d
         ) : (
           <PlanView summaries={summaries} markers={markers} selectedId={selectedId} onSelect={pick} />
         )}
 
-        <div className="absolute left-4 right-4 top-4 z-[4] flex flex-wrap items-center gap-2">
+        <div className={cn('flex flex-wrap items-center gap-2', is3d ? 'absolute left-4 right-4 top-4 z-[4]' : 'order-first')}>
           <SegmentedControl<TwinView>
             label="View mode"
             value={view}
@@ -247,7 +249,7 @@ export function SiteTwin({ summaries, markers, selectedId, onSelect, suggestion,
           </span>
         </div>
 
-        <div className="twin-glass absolute bottom-4 left-4 z-[4] max-w-[calc(100%-32px)] px-3 py-2 tablet:max-w-[64%]">
+        <div className={cn('twin-glass px-3 py-2', is3d ? 'absolute bottom-4 left-4 z-[4] max-w-[calc(100%-32px)] tablet:max-w-[64%]' : 'self-start')}>
           <div className="flex flex-wrap gap-x-3.5 gap-y-1.5 text-[11px] font-medium leading-4 text-text-2">
             {(['ok', 'warning', 'alarm'] as const).map((t) => (
               <span key={t} className="inline-flex items-center gap-1.5">
@@ -259,14 +261,18 @@ export function SiteTwin({ summaries, markers, selectedId, onSelect, suggestion,
               <span className="h-2.5 w-2.5 rounded-full bg-alarm-solid shadow-[0_0_0_3px_var(--alarm-bg)]" />
               Alarm location
             </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="h-[3px] w-3.5 rounded-[2px] bg-[var(--sc-pipe)]" />
-              Heating
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="w-3.5 border-t-2 border-dashed border-[var(--sc-co2)]" />
-              CO₂
-            </span>
+            {is3d && (
+              <>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-[3px] w-3.5 rounded-[2px] bg-[var(--sc-pipe)]" />
+                  Heating
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-3.5 border-t-2 border-dashed border-[var(--sc-co2)]" />
+                  CO₂
+                </span>
+              </>
+            )}
             {night && view === '3d' && (
               <span className="inline-flex items-center gap-1.5">
                 <span className="h-[3px] w-3.5 rounded-[2px] bg-[var(--sc-led)] shadow-[0_0_6px_var(--sc-led)]" />

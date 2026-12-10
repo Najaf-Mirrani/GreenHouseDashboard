@@ -144,7 +144,7 @@ export function Overview() {
         />
       </div>
 
-      <section aria-labelledby="selected-title" className="flex flex-col gap-4">
+      <section aria-labelledby="selected-title" className="flex flex-col gap-5">
         <div className="flex flex-wrap items-center gap-3">
           <h2 id="selected-title" className="text-h2">
             Compartment {compartment.number} · {compartment.crop} ({compartment.variety})

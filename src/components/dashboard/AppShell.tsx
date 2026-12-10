@@ -23,7 +23,7 @@ export function AppShell() {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <TopBar time={climate.updatedAt} onSelectCompartment={selectCompartment} />
-        <main id="main" tabIndex={-1} className="flex flex-1 flex-col gap-6 p-4 pb-24 outline-none tablet:p-6 desktop:p-8">
+        <main id="main" tabIndex={-1} className="flex flex-1 flex-col gap-6 p-4 pb-24 outline-none tablet:p-6 desktop:gap-8 desktop:p-8">
           <Outlet />
         </main>
       </div>
