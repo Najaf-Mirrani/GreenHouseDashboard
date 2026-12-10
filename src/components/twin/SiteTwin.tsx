@@ -258,7 +258,7 @@ export function SiteTwin({ summaries, markers, selectedId, onSelect, suggestion,
           </span>
         </div>
 
-        <div className={cn('twin-glass px-3 py-2', is3d ? 'absolute bottom-4 left-4 z-[4] max-w-[calc(100%-32px)] tablet:max-w-[calc(100%-176px)]' : 'self-start')}>
+        <div className={cn('twin-glass px-3 py-2', is3d ? 'absolute bottom-4 left-4 z-[6] max-w-[calc(100%-32px)] tablet:max-w-[calc(100%-176px)]' : 'self-start')}>
           <div className="flex flex-wrap gap-x-3.5 gap-y-1.5 text-[11px] font-medium leading-4 text-text-2">
             {(['ok', 'warning', 'alarm'] as const).map((tone) => (
               <span key={tone} className="inline-flex items-center gap-1.5">
