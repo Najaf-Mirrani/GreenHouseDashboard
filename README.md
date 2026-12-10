@@ -52,12 +52,8 @@ The V2 design turns the dashboard around a digital twin of the site. Every view 
   - Hovering or focusing a compartment lifts it and shows a tooltip with its readings, vents and screen. Clicking selects it, and the KPIs and chart below follow the selection.
   - Scene layers (plants, screens, heating, CO₂, sensors) can be switched off, and the camera can zoom in, zoom out and reset.
   - The scene follows the site clock: before sunrise (08:41) and after sunset (16:29) it switches to a night scene with grow lights and lit roofs.
-- **2D plan:** the same site as a floor plan with one tile per compartment. Each tile shows temperature against target, humidity, CO₂, vents and screen, plus a pin where the alarm is. Tablets start in the 2D plan, as does anyone with reduced motion; the choice is remembered.
+- **2D plan:** the same site as a floor plan, with the two rows of compartments either side of the central corridor and the heat buffer and CO₂ tank in the corridor. Each tile shows temperature against target, humidity, CO₂, vents and screen, plus a pin where the alarm is. The view controls, the tiles and the legend each have their own row, so nothing covers a tile. Tablets start in the 2D plan, as does anyone with reduced motion; the choice is remembered.
 - **Compartment list and climate assistant:** the list mirrors the twin (hover in one highlights the other). The assistant suggests a fix for the selected compartment, such as lowering the humidity limit in C2, and opens Climate Control with that change filled in. Nothing changes until you approve it.
-
-<p align="center">
-  <img src="docs/screenshots/twin-3d-dark.png" alt="3D twin in dark mode" width="80%">
-</p>
 
 ### Compartment twin on Climate Control
 
@@ -74,6 +70,15 @@ A zoomed twin of one compartment shows its sensor boxes, vents, energy screen, p
 | <img src="docs/screenshots/alarms-location-3d.png" alt="Alarm location on the 3D site map" width="300"> | <img src="docs/screenshots/alarms-location-2d.png" alt="Alarm location on the 2D plan" width="300"> |
 
 Selecting an alarm in the log moves a marker to where it is on a small 3D site map or a 2D plan, next to its details, Acknowledge and **Open in twin**, which jumps to that compartment on the Overview.
+
+## Recent changes
+
+- **2D plan layout:** the legend no longer covers the bottom tiles. The plan now flows in the card with its own rows for the view controls, the tiles and the legend. The tiles have more room, and the heat buffer and CO₂ tank moved into the corridor row.
+- **Calmer spacing:** more space between page sections on desktop.
+- **Twin tooltips:** hover tooltips in the 3D twin open above the legend and the view controls instead of behind them.
+- **Page height:** the page no longer scrolls past its content (a hidden chart table was adding extra height).
+- **Confirm dialog:** 600 px wide, with the predicted effect in a 2×2 grid so values don't wrap.
+- **Top bar:** the search box shrinks before the site name is cut off.
 
 ## Tech stack
 
