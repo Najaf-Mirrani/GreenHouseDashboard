@@ -39,7 +39,7 @@ export function SetpointRow({ def, text, value, saved, context, error, onTextCha
         'grid items-center gap-x-6 gap-y-3 border-b border-border p-4 last:border-b-0 tablet:p-5',
         '[grid-template-areas:"info""input""slider"]',
         'tablet:grid-cols-[minmax(0,1fr)_240px] tablet:[grid-template-areas:"info_input""slider_slider"]',
-        'desktop:grid-cols-[220px_minmax(0,1fr)_188px] desktop:[grid-template-areas:"info_slider_input"]',
+        'desktop:grid-cols-[minmax(0,1fr)_168px]',
         changed && 'bg-info-bg',
       )}
     >

@@ -25,9 +25,9 @@ export const WEATHER = {
 } as const;
 
 export const COMPARTMENTS: readonly Compartment[] = [
-  { id: 'c1', number: 1, crop: 'Tomato', variety: 'Brioso', week: 49, areaHa: 1.1, plantedOn: '14 Aug' },
+  { id: 'c1', number: 1, crop: 'Tomato', variety: 'Merlice', week: 49, areaHa: 1.1, plantedOn: '14 Aug' },
   { id: 'c2', number: 2, crop: 'Tomato', variety: 'Merlice', week: 49, areaHa: 1.1, plantedOn: '14 Aug' },
-  { id: 'c3', number: 3, crop: 'Cucumber', variety: 'Hi Power', week: 49, areaHa: 1.0, plantedOn: '2 Nov' },
+  { id: 'c3', number: 3, crop: 'Cucumber', variety: 'Hi Jack', week: 49, areaHa: 1.0, plantedOn: '2 Nov' },
   { id: 'c4', number: 4, crop: 'Chrysant', variety: 'Baltica', week: 49, areaHa: 1.0, plantedOn: '21 Oct' },
 ];
 
@@ -44,5 +44,16 @@ export const INITIAL_SETPOINTS: Record<CompartmentId, Setpoints> = {
   c1: { dayTemp: 21.0, nightTemp: 17.5, humidityLimit: 85, co2Target: 800 },
   c2: { dayTemp: 21.0, nightTemp: 17.5, humidityLimit: 85, co2Target: 800 },
   c3: { dayTemp: 22.5, nightTemp: 19.5, humidityLimit: 88, co2Target: 900 },
-  c4: { dayTemp: 20.0, nightTemp: 18.0, humidityLimit: 82, co2Target: 700 },
+  c4: { dayTemp: 19.5, nightTemp: 18.0, humidityLimit: 82, co2Target: 700 },
 };
+
+/** Sunrise and sunset at the site today (hours). The twin switches to its night scene in between. */
+export const SUN = {
+  rise: 8 + 41 / 60,
+  set: 16 + 29 / 60,
+  riseText: '08:41',
+  setText: '16:29',
+} as const;
+
+/** Climate autopilot: automatic control within the grower's setpoints. */
+export const AUTOPILOT = { on: true, adjustmentsToday: 3 } as const;

@@ -1,0 +1,350 @@
+/*
+ * Digital twin: scene materials and overlay motion.
+ * Ported from the v2 artboards (design/V2*.dc.html). Scene classes carry an `s-` prefix (added by
+ * scripts/extract-twin.mjs) so they never meet Tailwind utilities. Layout of the overlays lives in
+ * the components; this file holds only what needs SVG paint, keyframes or pseudo-elements.
+ */
+
+/* ---------- Sky ---------- */
+.twin-sky {
+  background: linear-gradient(180deg, var(--sc-sky-1) 0%, var(--sc-sky-2) 70%);
+}
+.dark .twin-sky {
+  background:
+    radial-gradient(1.5px 1.5px at 12% 14%, rgba(255, 255, 255, 0.7), transparent),
+    radial-gradient(1px 1px at 28% 8%, rgba(255, 255, 255, 0.6), transparent),
+    radial-gradient(1.5px 1.5px at 46% 18%, rgba(255, 255, 255, 0.5), transparent),
+    radial-gradient(1px 1px at 63% 6%, rgba(255, 255, 255, 0.7), transparent),
+    radial-gradient(1px 1px at 72% 22%, rgba(255, 255, 255, 0.45), transparent),
+    radial-gradient(1.5px 1.5px at 88% 12%, rgba(255, 255, 255, 0.6), transparent),
+    radial-gradient(1px 1px at 35% 26%, rgba(255, 255, 255, 0.4), transparent),
+    radial-gradient(1px 1px at 6% 30%, rgba(255, 255, 255, 0.4), transparent),
+    linear-gradient(180deg, var(--sc-sky-1) 0%, var(--sc-sky-2) 75%);
+}
+
+/* ---------- Ground & floors ---------- */
+.s-ground { fill: var(--sc-ground); }
+.s-apron { fill: var(--sc-apron); }
+.s-shadow { fill: var(--sc-shadow); }
+.s-corridor { fill: var(--sc-corridor); }
+.s-fl { fill: var(--sc-floor); }
+.s-fl.s-lit { fill: var(--sc-floor-lit); }
+
+/* ---------- Status glow (floor tint + blurred edge) ---------- */
+.s-fg-ok { fill: var(--ok-solid); opacity: 0.1; }
+.s-fg-warn { fill: var(--warn-solid); opacity: 0.17; }
+.s-fg-alarm { fill: var(--alarm-solid); opacity: 0.2; }
+.s-fg-none { fill: none; }
+
+.s-aura {
+  fill: none;
+  stroke-width: 4;
+  filter: blur(4px);
+  transition:
+    stroke-width var(--motion-base) var(--ease-standard),
+    opacity var(--motion-base);
+}
+.s-aura-ok { stroke: var(--ok-solid); opacity: 0.5; }
+.s-aura-warn { stroke: var(--warn-solid); opacity: 0.8; }
+.s-aura-alarm {
+  stroke: var(--alarm-solid);
+  opacity: 0.9;
+  animation: twin-aura-pulse var(--motion-pulse) ease-in-out infinite;
+}
+.s-aura-none { stroke: none; }
+.s-aura.is-sel { stroke-width: 9; }
+
+@keyframes twin-aura-pulse {
+  0%, 100% { opacity: 0.95; }
+  50% { opacity: 0.35; }
+}
+
+/* ---------- Selection, hover and focus outlines (always on top of status) ---------- */
+.s-ring { fill: none; stroke: none; transition: stroke-width var(--motion-fast); }
+.s-ring.is-sel { stroke: var(--sc-select); stroke-width: 2.5; }
+.s-ring.is-hover { stroke: var(--sc-select); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.s-ring.is-focus { stroke: var(--focus); stroke-width: 3.5; }
+
+/* ---------- Glass house ---------- */
+.s-gl-back { fill: var(--sc-glass-back); stroke: var(--sc-frame); stroke-width: 0.6; }
+.s-gl-front { fill: var(--sc-glass-front); stroke: var(--sc-frame); stroke-width: 0.8; }
+.s-post { stroke: var(--sc-frame); stroke-width: 0.8; }
+.s-edge { fill: none; stroke: var(--sc-frame-strong); stroke-width: 1.2; }
+.s-roof-glow { fill: var(--sc-roof-glow); filter: blur(16px); }
+.s-roof-b { fill: var(--sc-roof-b); }
+.s-roof-f { fill: var(--sc-roof-f); }
+.s-roof-b.s-lit,
+.s-roof-f.s-lit { fill: var(--sc-roof-lit); }
+.s-bar { fill: none; stroke: var(--sc-bar); stroke-width: 0.5; }
+.s-ridge,
+.s-gutter { stroke: var(--sc-frame-strong); stroke-width: 1; }
+.s-vent {
+  fill: var(--sc-vent);
+  stroke: var(--sc-frame-strong);
+  stroke-width: 0.7;
+  transition: all var(--motion-scene) var(--ease-standard);
+}
+.s-vent-ch { fill: var(--sc-vent-ch); transition: all var(--motion-scene) var(--ease-standard); }
+
+/* ---------- Heating & CO₂ ---------- */
+.s-pipe { stroke: var(--sc-pipe); stroke-width: 1.4; transition: stroke var(--motion-slow); }
+.s-pipe.is-warm { stroke: var(--sc-pipe-warm); stroke-width: 2; }
+.s-pipe-main { stroke: var(--sc-pipe); stroke-width: 3; }
+.s-co2 { stroke: var(--sc-co2); stroke-width: 1; stroke-dasharray: 3 2; }
+.s-co2-main { stroke: var(--sc-co2); stroke-width: 2.5; }
+
+/* ---------- Crops ---------- */
+.s-stem { fill: var(--sc-stem); }
+.s-lf-t { fill: var(--sc-leaf-t); }
+.s-lf-f { fill: var(--sc-leaf-f); }
+.s-lf-s { fill: var(--sc-leaf-s); }
+.s-lc-t { fill: var(--sc-cuc-t); }
+.s-lc-f { fill: var(--sc-cuc-f); }
+.s-lc-s { fill: var(--sc-cuc-s); }
+.s-bd-t { fill: var(--sc-bed-t); }
+.s-bd-f { fill: var(--sc-bed-f); }
+.s-bd-s { fill: var(--sc-bed-s); }
+.s-fruit { fill: var(--sc-fruit); }
+.s-fruit-c { fill: var(--sc-cuc-fruit); }
+.s-flw-0 { fill: var(--sc-flower-a); }
+.s-flw-1 { fill: var(--sc-flower-b); }
+.s-flw-band { fill: var(--sc-flower-a); opacity: 0.7; }
+
+/* ---------- Sensors, lamps, screens, tanks ---------- */
+.s-wire { stroke: var(--sc-wire); stroke-width: 0.5; }
+.s-sn-t { fill: var(--sc-sensor); }
+.s-sn-f { fill: var(--sc-sensor-f); }
+.s-sn-s { fill: var(--sc-sensor-s); }
+.s-led { stroke: var(--sc-led); stroke-width: 1.6; }
+.s-led-glow { stroke: var(--sc-led); stroke-width: 12; opacity: 0.32; filter: blur(6px); }
+.s-scr-energy { fill: var(--sc-screen); }
+.s-scr-blackout { fill: var(--sc-blackout); }
+.s-scr-fold { stroke: var(--sc-screen-fold); stroke-width: 0.6; }
+.s-scr-edge { stroke: var(--sc-frame-strong); stroke-width: 1.4; }
+.s-scr,
+.s-scr-edge { transition: all var(--motion-scene) var(--ease-standard); }
+.s-tank { fill: var(--sc-tank); stroke: var(--sc-frame); stroke-width: 0.8; }
+.s-tank-top { fill: var(--sc-tank-top); stroke: var(--sc-frame); stroke-width: 0.8; }
+.s-tank-c { fill: var(--sc-tank-c); stroke: var(--sc-frame); stroke-width: 0.8; }
+.s-tank-c-top { fill: var(--sc-tank-c-top); stroke: var(--sc-frame); stroke-width: 0.8; }
+
+/* ---------- Alarm marker stems (pinned to the exact sensor, valve or vent) ---------- */
+.s-mk-stem { stroke-width: 1.5; stroke-dasharray: 3 3; }
+.s-mk-stem-alarm { stroke: var(--alarm-solid); }
+.s-mk-stem-warn { stroke: var(--warn-solid); }
+.s-mk-foot { stroke: var(--surface); stroke-width: 1.5; }
+.s-mk-foot-alarm { fill: var(--alarm-solid); }
+.s-mk-foot-warn { fill: var(--warn-solid); }
+.s-mk-ack.s-mk-stem { stroke: var(--text-3); }
+.s-mk-ack.s-mk-foot { fill: var(--text-3); }
+
+/* ---------- Layers and bound visibility ---------- */
+.s-hidden,
+.hide-plants .s-L-plants,
+.hide-heat .s-L-heat,
+.hide-co2 .s-L-co2,
+.hide-sensors .s-L-sensors,
+.hide-screens .s-L-screens {
+  display: none;
+}
+
+/* ---------- Camera ---------- */
+.twin-cam {
+  transition: transform var(--motion-scene) var(--ease-standard);
+  transform-origin: 52% 48%;
+}
+.twin-drift {
+  animation: twin-drift 26s ease-in-out infinite alternate;
+}
+/* Idle drift pauses while someone is pointing at the scene. */
+.twin-drift:hover,
+.twin-drift:focus-within {
+  animation-play-state: paused;
+}
+@keyframes twin-drift {
+  from { transform: translate(-6px, 2px); }
+  to { transform: translate(6px, -3px); }
+}
+
+/* ---------- Alarm marker (overlay button) ---------- */
+.twin-mk {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid var(--surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-md);
+  flex: none;
+  transition: transform var(--motion-fast) var(--ease-pop);
+}
+.twin-mk-sm { width: 28px; height: 28px; }
+.twin-mk-wrap:hover .twin-mk { transform: scale(1.1); }
+.twin-mk-alarm { background: var(--alarm-solid); color: var(--on-alarm); }
+.twin-mk-warn { background: var(--warn-solid); color: #1c1300; }
+.twin-mk-ack { background: var(--surface); color: var(--text-2); border-color: var(--border-strong); }
+.twin-mk::before,
+.twin-mk::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  pointer-events: none;
+}
+.twin-mk-alarm::before,
+.twin-mk-alarm::after {
+  border-color: var(--alarm-solid);
+  animation: twin-mk-pulse var(--motion-pulse) var(--ease-enter) infinite;
+}
+.twin-mk-alarm::after { animation-delay: 800ms; }
+.twin-mk-warn::before {
+  border-color: var(--warn-solid);
+  animation: twin-mk-pulse 2400ms var(--ease-enter) infinite;
+}
+@keyframes twin-mk-pulse {
+  0% { transform: scale(1); opacity: 0.8; }
+  100% { transform: scale(2.3); opacity: 0; }
+}
+
+/* 2D plan pins */
+.twin-pin {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  border: 2px solid var(--surface);
+}
+.twin-pin-alarm { background: var(--alarm-solid); box-shadow: 0 0 0 4px var(--alarm-bg); }
+.twin-pin-warn { background: var(--warn-solid); box-shadow: 0 0 0 4px var(--warn-bg); }
+.twin-pin-ack { background: var(--text-3); box-shadow: 0 0 0 4px var(--surface-3); }
+.twin-pin-alarm::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid var(--alarm-solid);
+  animation: twin-mk-pulse var(--motion-pulse) var(--ease-enter) infinite;
+}
+
+/* Mini floor plan inside 2D tiles: crop rows as hairlines. */
+.twin-mini-floor {
+  position: relative;
+  display: block;
+  height: 34px;
+  border-radius: 6px;
+  background: repeating-linear-gradient(180deg, transparent 0 5px, var(--border) 5px 6px), var(--surface-2);
+  border: 1px solid var(--border);
+  margin-top: auto;
+}
+
+/* Frosted overlay surface used by the scene controls. */
+.twin-glass {
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: var(--shadow-sm);
+}
+
+/* ---------- Entrances ---------- */
+.twin-tip-in { animation: twin-tip-in var(--motion-base) var(--ease-enter); }
+@keyframes twin-tip-in {
+  from { opacity: 0; transform: translateY(4px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+.twin-value-in { animation: twin-value-in var(--motion-slow) var(--ease-enter); }
+@keyframes twin-value-in {
+  from { opacity: 0.15; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+/*
+ * Reduced motion: no drift, pulse or morph. Alarm markers get a static double ring instead of
+ * the pulse so they still stand out.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .twin-drift,
+  .s-aura-alarm,
+  .twin-mk::before,
+  .twin-mk::after,
+  .twin-pin-alarm::after,
+  .twin-tip-in,
+  .twin-value-in {
+    animation: none !important;
+  }
+  .twin-mk-alarm {
+    box-shadow:
+      0 0 0 3px var(--surface),
+      0 0 0 5px var(--alarm-solid),
+      var(--shadow-md);
+  }
+}
+
+/* ---------- Compartment twin (Climate control) ---------- */
+.s-mk-w.s-mk-stem { stroke: var(--warn-solid); }
+.s-mk-w.s-mk-foot { fill: var(--warn-solid); }
+
+.twin-hot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px 3px 4px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-md);
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--text);
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+  transition: background-color var(--motion-base), border-color var(--motion-base), color var(--motion-base);
+}
+.twin-hot i {
+  font-style: normal;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--text);
+  color: var(--surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+}
+.twin-hot.is-alarm i { background: var(--alarm-solid); color: var(--on-alarm); }
+.twin-hot.is-warn i { background: var(--warn-solid); color: #1c1405; }
+.twin-hot.is-pending { border-color: var(--info-border); background: var(--info-bg); color: var(--info); }
+
+
+/* ---------- Location map (Alarms) ---------- */
+.twin-tag-sm {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--glass-bg);
+  border: 1px solid var(--border);
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 600;
+  color: var(--text-2);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.twin-locate {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  transition:
+    left var(--motion-scene) var(--ease-standard),
+    top var(--motion-scene) var(--ease-standard);
+}

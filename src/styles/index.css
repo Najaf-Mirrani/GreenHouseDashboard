@@ -1,5 +1,6 @@
 @import '@fontsource-variable/inter';
 @import './tokens.css';
+@import './twin.css';
 
 @tailwind base;
 @tailwind components;

@@ -13,13 +13,14 @@ export interface AlarmListProps {
   compartmentNumbers: Record<CompartmentId, number>;
   now: number;
   onAcknowledge: (id: string) => void;
+  onShowInTwin?: (alarm: Alarm) => void;
   /** Rows shown before "View all". */
   limit?: number;
   className?: string;
 }
 
 /** "Active alarms" card on the Overview. */
-export function AlarmList({ alarms, compartmentNumbers, now, onAcknowledge, limit = 4, className }: AlarmListProps) {
+export function AlarmList({ alarms, compartmentNumbers, now, onAcknowledge, onShowInTwin, limit = 4, className }: AlarmListProps) {
   const [announcement, setAnnouncement] = useState('');
   const shown = alarms.slice(0, limit);
 
@@ -60,7 +61,7 @@ export function AlarmList({ alarms, compartmentNumbers, now, onAcknowledge, limi
               compartmentNumber={compartmentNumbers[a.compartmentId]}
               now={now}
               onAcknowledge={acknowledge}
-              detailsHref={`/alarms?highlight=${a.id}`}
+              onShowInTwin={onShowInTwin}
             />
           ))}
         </ul>

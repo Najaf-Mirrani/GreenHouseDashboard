@@ -147,3 +147,134 @@
 
   color-scheme: dark;
 }
+
+/*
+ * v2 · Digital twin additions (design/V2DesignSystem.dc.html).
+ * Motion tokens, and the scene palette (--sc-*): scene colours are their own token set so the
+ * twin can be tuned without touching UI tokens. Status colours are never reused for scene objects.
+ */
+:root {
+  --motion-instant: 80ms;
+  --motion-fast: 140ms;
+  --motion-base: 220ms;
+  --motion-slow: 360ms;
+  --motion-scene: 700ms;
+  --motion-pulse: 1600ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-enter: cubic-bezier(0, 0, 0.2, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --ease-pop: cubic-bezier(0.34, 1.4, 0.64, 1);
+
+  --sc-sky-1: #d3e6df;
+  --sc-sky-2: #f1f7f4;
+  --sc-ground: #dce3da;
+  --sc-apron: #e8ece7;
+  --sc-corridor: #d2d9d3;
+  --sc-floor: #f7f9f7;
+  --sc-floor-lit: #f7f9f7;
+  --sc-glass-back: rgba(190, 218, 223, 0.3);
+  --sc-glass-front: rgba(214, 234, 238, 0.14);
+  --sc-roof-b: rgba(184, 212, 219, 0.44);
+  --sc-roof-f: rgba(228, 241, 244, 0.55);
+  --sc-roof-lit: rgba(228, 241, 244, 0.55);
+  --sc-roof-glow: transparent;
+  --sc-bar: rgba(110, 130, 124, 0.42);
+  --sc-frame: #9aaaa3;
+  --sc-frame-strong: #6b7b74;
+  --sc-vent: rgba(236, 246, 248, 0.95);
+  --sc-vent-ch: rgba(80, 100, 94, 0.38);
+  --sc-leaf-t: #6db35f;
+  --sc-leaf-f: #3e8b46;
+  --sc-leaf-s: #2e6e38;
+  --sc-stem: rgba(120, 150, 95, 0.55);
+  --sc-fruit: #d9462b;
+  --sc-cuc-t: #8cc768;
+  --sc-cuc-f: #5aa24a;
+  --sc-cuc-s: #43833a;
+  --sc-cuc-fruit: #2f7a2e;
+  --sc-bed-t: #7dae63;
+  --sc-bed-f: #b79d7a;
+  --sc-bed-s: #9c845f;
+  --sc-flower-a: #f3c531;
+  --sc-flower-b: #ffffff;
+  --sc-pipe: #b07a55;
+  --sc-pipe-warm: #e5782a;
+  --sc-co2: #1b93a1;
+  --sc-wire: rgba(80, 95, 90, 0.5);
+  --sc-sensor: #ffffff;
+  --sc-sensor-f: #e1e7e4;
+  --sc-sensor-s: #afbab4;
+  --sc-screen: rgba(250, 251, 250, 0.8);
+  --sc-screen-fold: rgba(130, 145, 140, 0.45);
+  --sc-blackout: #2e3532;
+  --sc-tank: #d3dad6;
+  --sc-tank-top: #eef2f0;
+  --sc-tank-c: #d9d4ec;
+  --sc-tank-c-top: #eeebf8;
+  --sc-led: #d46bf0;
+  --sc-select: #131a16;
+  --sc-shadow: rgba(19, 40, 30, 0.08);
+  --glass-bg: rgba(255, 255, 255, 0.82);
+}
+
+.dark {
+  --sc-sky-1: #030a10;
+  --sc-sky-2: #0a1613;
+  --sc-ground: #0b1411;
+  --sc-apron: #101b17;
+  --sc-corridor: #15211c;
+  --sc-floor: #15201b;
+  --sc-floor-lit: #2b1d35;
+  --sc-glass-back: rgba(110, 150, 160, 0.09);
+  --sc-glass-front: rgba(120, 160, 170, 0.05);
+  --sc-roof-b: rgba(100, 140, 150, 0.13);
+  --sc-roof-f: rgba(120, 160, 170, 0.15);
+  --sc-roof-lit: rgba(212, 107, 240, 0.24);
+  --sc-roof-glow: rgba(212, 107, 240, 0.45);
+  --sc-bar: rgba(150, 180, 175, 0.16);
+  --sc-frame: #31413b;
+  --sc-frame-strong: #4c5e57;
+  --sc-vent: rgba(120, 160, 170, 0.32);
+  --sc-vent-ch: rgba(0, 0, 0, 0.45);
+  --sc-leaf-t: #4a7f4a;
+  --sc-leaf-f: #30603a;
+  --sc-leaf-s: #22482b;
+  --sc-stem: rgba(80, 110, 70, 0.5);
+  --sc-fruit: #c2452e;
+  --sc-cuc-t: #5a9150;
+  --sc-cuc-f: #3d7238;
+  --sc-cuc-s: #2e5a2b;
+  --sc-cuc-fruit: #215a23;
+  --sc-bed-t: #2f4c2a;
+  --sc-bed-f: #3c3226;
+  --sc-bed-s: #2f271e;
+  --sc-flower-a: #7d6a26;
+  --sc-flower-b: #6f7772;
+  --sc-pipe: #8a5e44;
+  --sc-pipe-warm: #ff9a4d;
+  --sc-co2: #4cc9d6;
+  --sc-wire: rgba(160, 180, 175, 0.22);
+  --sc-sensor: #dde6e2;
+  --sc-sensor-f: #aeb9b4;
+  --sc-sensor-s: #7d8984;
+  --sc-screen: rgba(196, 206, 202, 0.2);
+  --sc-screen-fold: rgba(196, 206, 202, 0.22);
+  --sc-blackout: #020403;
+  --sc-tank: #1c2723;
+  --sc-tank-top: #28342f;
+  --sc-tank-c: #221f36;
+  --sc-tank-c-top: #2e2a45;
+  --sc-led: #e58bff;
+  --sc-select: #f2f7f4;
+  --sc-shadow: transparent;
+  --glass-bg: rgba(21, 28, 25, 0.82);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0ms;
+    --motion-base: 0ms;
+    --motion-slow: 0ms;
+    --motion-scene: 0ms;
+  }
+}

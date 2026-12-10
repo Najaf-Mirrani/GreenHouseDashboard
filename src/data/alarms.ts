@@ -33,6 +33,7 @@ export function initialAlarms(now: number): Alarm[] {
       metric: 'humidity',
       status: 'active',
       startedAt: at(0, 14, 20),
+      location: { where: 'Sensor box 2B · path 2, bay 3', map: [59.02, 47.01], plan: [28, 41], twin: { x: 59.09, y: 26.75, device: 'Sensor box 2B' } },
     },
     {
       id: 'A-2480',
@@ -43,6 +44,8 @@ export function initialAlarms(now: number): Alarm[] {
       compartmentId: 'c2',
       status: 'active',
       startedAt: at(0, 13, 58),
+      note: 'dosing paused by vents',
+      location: { where: 'CO₂ line · section 2C', map: [63.5, 59.35], plan: [50, 50] },
     },
     {
       id: 'A-2479',
@@ -55,6 +58,7 @@ export function initialAlarms(now: number): Alarm[] {
       startedAt: at(0, 13, 27),
       acknowledgedBy: 'M. Jansen',
       acknowledgedAt: at(0, 13, 31),
+      location: { where: 'Rail circuit 4 · mixing valve 4', map: [48.45, 73.15], plan: [38, 41], twin: { x: 48.44, y: 45.17, device: 'Rail circuit 4' } },
     },
     {
       id: 'A-2478',
@@ -68,6 +72,7 @@ export function initialAlarms(now: number): Alarm[] {
       resolvedAt: resolved(a2478, 48),
       acknowledgedBy: 'P. de Vries',
       acknowledgedAt: a2478 + 6 * MINUTE,
+      location: { where: 'Roof vent motor · windward section 3B', map: [39.1, 33.92], plan: [65, 75] },
     },
     {
       id: 'A-2477',
@@ -80,6 +85,7 @@ export function initialAlarms(now: number): Alarm[] {
       startedAt: a2477,
       resolvedAt: resolved(a2477, 130),
       resolution: 'Resolved automatically',
+      location: { where: 'Energy screen drive 2', map: [65.06, 43.39], plan: [50, 35] },
     },
     {
       id: 'A-2476',
@@ -93,6 +99,7 @@ export function initialAlarms(now: number): Alarm[] {
       resolvedAt: resolved(a2476, 80),
       acknowledgedBy: 'S. Bakker',
       acknowledgedAt: a2476 + 9 * MINUTE,
+      location: { where: 'Drain gutter sensor 3 · east end', map: [31.6, 74.03], plan: [95, 92] },
     },
     {
       id: 'A-2475',
@@ -106,6 +113,7 @@ export function initialAlarms(now: number): Alarm[] {
       resolvedAt: resolved(a2475, 26),
       acknowledgedBy: 'R. Visser',
       acknowledgedAt: a2475 + 3 * MINUTE,
+      location: { where: 'Sensor box 4D', map: [52.77, 76.2], plan: [70, 75] },
     },
     {
       id: 'A-2474',
@@ -117,6 +125,7 @@ export function initialAlarms(now: number): Alarm[] {
       status: 'resolved',
       startedAt: a2474,
       resolvedAt: resolved(a2474, 15),
+      location: { where: 'PAR sensor on roof · C1', map: [41.94, 24.53], plan: [50, 12] },
     },
     {
       id: 'A-2473',
@@ -128,6 +137,7 @@ export function initialAlarms(now: number): Alarm[] {
       status: 'resolved',
       startedAt: a2473,
       resolvedAt: resolved(a2473, 100),
+      location: { where: 'CO₂ valve 3', map: [25.01, 63.19], plan: [50, 50] },
     },
     {
       id: 'A-2472',
@@ -141,6 +151,7 @@ export function initialAlarms(now: number): Alarm[] {
       resolvedAt: resolved(a2472, 55),
       acknowledgedBy: 'M. Jansen',
       acknowledgedAt: a2472 + 6 * MINUTE,
+      location: { where: 'Sensor box 2D', map: [65.66, 56.02], plan: [70, 76] },
     },
   ];
 }

@@ -52,7 +52,8 @@ describe('Climate Control · setpoint confirmation flow', () => {
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.getByText(/Setpoints applied to Compartment 2 · \d\d:\d\d/)).toBeInTheDocument();
-    expect(screen.getAllByText('Day temperature 21.0 °C → 21.5 °C').length).toBeGreaterThan(0);
+    // The change is recorded: the Last change badge now shows the apply time.
+    expect(screen.getByText(/Last change \d\d:\d\d · /)).toBeInTheDocument();
     expect(screen.queryByText('Was 21.0 °C')).not.toBeInTheDocument();
     expect(reviewButton()).toBeDisabled();
     // Focus lands on the section heading, since the review buttons are now disabled.

@@ -20,6 +20,7 @@ import { StatusIcon } from '@/components/ui/StatusIcon';
 import { TabPanel, Tabs } from '@/components/ui/Tabs';
 import { buildSeries, nightPeriods, niceScale, summarise, timeTicks, type ChartMetric, type ChartPoint } from '@/data/chart';
 import { TEMPERATURE_DEAD_BAND } from '@/data/climate';
+import { METRICS } from '@/data/metrics';
 import { useElementWidth } from '@/hooks/useElementWidth';
 import { formatClock, formatNumber, withUnit } from '@/lib/format';
 
@@ -217,7 +218,7 @@ export function ClimateChart({
 
   return (
     <Card className={className} aria-busy={state === 'loading' || undefined}>
-      <CardHeader title={view.title} subtitle={`Last 24 hours · Compartment ${compartmentNumber} · 5-minute values`}>
+      <CardHeader title={`${METRICS[metric].label} · Compartment ${compartmentNumber}`} subtitle="Last 24 hours · 5-minute values">
         <Tabs idPrefix="trend" label="Measurement shown in chart" variant="segmented" items={METRIC_TABS} value={metric} onChange={setMetric} />
       </CardHeader>
 

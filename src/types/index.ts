@@ -50,6 +50,18 @@ export interface SetpointChange {
 export type AlarmSeverity = 'alarm' | 'warning' | 'info';
 export type AlarmStatus = 'active' | 'acknowledged' | 'resolved';
 
+/** Where an alarm is, for the twin, the site map and the 2D plan. Positions are % of each view. */
+export interface AlarmLocation {
+  /** Human-readable place, e.g. "Sensor box 2B · path 2, bay 3". */
+  where: string;
+  /** Position on the small site map (Alarms page). */
+  map: [x: number, y: number];
+  /** Position on the 2D plan tile's mini floor. */
+  plan: [x: number, y: number];
+  /** Marker on the Overview twin, for alarms the twin draws a stem to. */
+  twin?: { x: number; y: number; device: string };
+}
+
 export interface Alarm {
   id: string;
   severity: AlarmSeverity;
@@ -70,6 +82,9 @@ export interface Alarm {
   acknowledgedAt?: number;
   /** Explanatory note for resolved alarms, e.g. "Resolved automatically". */
   resolution?: string;
+  location?: AlarmLocation;
+  /** Extra context shown in lists, e.g. "dosing paused by vents". */
+  note?: string;
 }
 
 /** A screen or vent and its position. */

@@ -1,7 +1,7 @@
-import type { CompartmentId, MetricKey, Reading, Setpoints, Status } from '@/types';
+import type { CompartmentId, MetricKey, Reading, Setpoints } from '@/types';
 import type { CompartmentClimate } from '@/hooks/useLiveClimate';
 import { METRIC_ORDER } from './metrics';
-import { assess, worstStatus, type Assessment } from './climate';
+import { assess, type Assessment } from './climate';
 
 export interface Kpi {
   metric: MetricKey;
@@ -27,7 +27,3 @@ export function buildKpis(id: CompartmentId, climate: CompartmentClimate, sp: Se
   return METRIC_ORDER.map((m) => buildKpi(id, m, climate, sp));
 }
 
-/** Overall status of a compartment: the worst of its live measurements. */
-export function compartmentStatus(id: CompartmentId, climate: CompartmentClimate, sp: Setpoints): Status {
-  return worstStatus(METRIC_ORDER.map((m) => assess(id, m, climate.current, sp).status));
-}

@@ -65,6 +65,8 @@ interface Scenario {
   humidityEvent?: { add: number; window: [number, number, number, number] };
   /** CO₂ drop while vents are open (C2: dosing paused). */
   co2Dip?: { to: number; window: [number, number, number, number] };
+  /** Constant offset on the daytime CO₂ level (dosing capacity differs per compartment). */
+  co2Offset?: number;
   co2Night: number;
   lampsOn?: [number, number];
   lampPar: number;
@@ -77,14 +79,15 @@ const SCENARIOS: Record<CompartmentId, Scenario> = {
   c1: {
     tempBiasDay: 0.1,
     tempBiasNight: 0.05,
-    humidityBase: 77,
+    humidityBase: 79,
     humidityNightRise: 4,
+    co2Offset: -28,
     co2Night: 440,
     lampsOn: [3.5, 17],
     lampPar: 200,
-    solarPeak: 290,
+    solarPeak: 277,
     lightTarget: 450,
-    ventMax: 12,
+    ventMax: 13,
   },
   c2: {
     tempBiasDay: -0.2,
@@ -96,34 +99,37 @@ const SCENARIOS: Record<CompartmentId, Scenario> = {
     co2Night: 430,
     lampsOn: [3.5, 17],
     lampPar: 200,
-    solarPeak: 300,
+    solarPeak: 263,
     lightTarget: 450,
-    ventMax: 18,
+    ventMax: 19,
   },
   c3: {
-    tempBiasDay: 0.15,
+    tempBiasDay: -0.25,
     tempBiasNight: 0.1,
-    humidityBase: 81,
+    humidityBase: 82,
     humidityNightRise: 3,
+    co2Offset: -76,
     co2Night: 460,
     lampsOn: [3, 17],
     lampPar: 220,
-    solarPeak: 300,
+    solarPeak: 235,
     lightTarget: 480,
-    ventMax: 8,
+    ventMax: 6,
   },
   c4: {
-    // Heating pipe below setpoint: air temperature stays ~1.5 °C under target.
-    tempBiasDay: -1.5,
-    tempBiasNight: -1.4,
-    humidityBase: 72,
+    // Heating pipe below setpoint (rail circuit 4): air temperature stays ~0.9 °C under target.
+    tempBiasDay: -0.95,
+    tempBiasNight: -0.9,
+    humidityBase: 74,
     humidityNightRise: 4,
+    co2Offset: 67,
     co2Night: 450,
     lampsOn: [7, 16],
     lampPar: 150,
-    solarPeak: 260,
+    solarPeak: 299,
     lightTarget: 350,
-    ventMax: 5,
+    // Vents stay shut while the heating is short.
+    ventMax: 0,
   },
 };
 
@@ -184,7 +190,7 @@ export function sample(id: CompartmentId, time: number, live = false): Reading {
   humidity += fast('humidity');
 
   const dosing = trapezoid(h, DAY_START - 0.5, DAY_START, DAY_END, DAY_END + 0.5);
-  let co2 = lerp(s.co2Night, sp.co2Target, dosing) + slow('co2') * 22;
+  let co2 = lerp(s.co2Night, sp.co2Target + (s.co2Offset ?? 0), dosing) + slow('co2') * 22;
   if (s.co2Dip) co2 = lerp(co2, s.co2Dip.to + slow('co2') * 8, trapezoid(h, ...s.co2Dip.window));
   co2 += fast('co2');
 
@@ -232,7 +238,7 @@ export const TEMPERATURE_DEAD_BAND = 1.0;
 
 /** Vent opening the climate computer calculates (what "Calc." refers to). */
 export function calculatedVent(id: CompartmentId, time: number): number {
-  return SCENARIOS[id].ventMax * 0.83 * trapezoid(hourOfDay(time), 11.5, 13, 15.5, 16.5);
+  return SCENARIOS[id].ventMax * 0.8 * trapezoid(hourOfDay(time), 11.5, 13, 15.5, 16.5);
 }
 
 export function lightTarget(id: CompartmentId): number {

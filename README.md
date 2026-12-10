@@ -22,9 +22,9 @@ A head grower checks the climate many times a day, often on a tablet in the gree
 | --- | --- | --- |
 | ![Overview](docs/screenshots/overview-tablet.png) | ![Climate Control](docs/screenshots/climate-desktop.png) | ![Alarms](docs/screenshots/alarms-desktop.png) |
 
-- **Overview** has five live KPI cards with 24 h sparklines and the 24 h climate chart (measured vs target, dead band, night shading, switchable metric, crosshair tooltip and a screen-reader data table). It also shows active alarms with acknowledge, screen and vent positions, and a compartment switcher in the top bar.
-- **Climate Control** shows the current conditions, including derived VPD, humidity deficit and dew point. You edit setpoints with a slider and a stepper. Validation covers range, step and night-above-day. A pending-changes panel feeds the day/night profile preview, and a confirmation dialog leads to the change history.
-- **Alarms** shows summary figures above the alarm log. You can filter by search, severity, compartment, status and time range. Filters live in the URL, so a filtered view can be shared. Rows expand into a timeline. The page also has loading and empty states, CSV export, and `?highlight=` deep links from the Overview.
+- **Overview** is built around a **digital twin** of the site: an isometric 3D view of the four compartments (with a 2D plan as the default on tablets and with reduced motion), status glows, alarm markers pinned to the exact sensor or valve, hover tooltips, scene layers, zoom, and a day/night scene that follows the site clock. Beside it are a compartment list and a climate assistant that suggests a fix. Below it are five KPI cards with 24 h sparklines, the 24 h climate chart (measured vs target, dead band, night shading, crosshair tooltip and a screen-reader data table) and the active alarms with Acknowledge and Show in twin.
+- **Climate Control** shows a zoomed live twin of one compartment. As you move a setpoint, the twin previews its predicted effect on the vents, energy screen and pipe rail, together with humidity in 40 minutes and gas use. Validation covers range, step and night-above-day. Changes are collected as pending changes and applied only after a confirmation dialog that repeats the predicted effect. The assistant's suggestion opens here prefilled (`/climate?compartment=c2&suggestion=humidity`).
+- **Alarms** shows summary figures above the alarm log. You can filter by search (including the location), severity, compartment, status and time range. Filters live in the URL, so a filtered view can be shared. Selecting an alarm shows where it is on a small 3D site map or 2D plan, with its details, Acknowledge and Open in twin. The page also has loading and empty states, CSV export, and `?alarm=` deep links.
 - **Dark mode** follows the system setting and can be toggled in the top bar. Each mode has its own token values, not an automatic inversion.
 
 <p>
@@ -54,15 +54,20 @@ No UI kit: the primitives in `src/components/ui` are built for this design.
 src/
   components/
     ui/          Button, Badge, Card, Input, Select, NumberStepper, Slider, Toggle, Tabs, Dialog, Toast, …
-    dashboard/   AppShell, Sidebar, TopBar, CompartmentSwitcher, KpiCard, ClimateChart, AlarmList, AlarmRow, VentStatusPanel
-    climate/     ConditionsCard, SetpointRow, PendingChanges, TemperatureProfile, SetpointHistory, ConfirmSetpointsDialog
-    alarms/      AlarmSummaryCards, AlarmFiltersBar, AlarmTable (+ phone card list, skeleton)
+    dashboard/   AppShell, Sidebar, TopBar, KpiCard, ClimateChart, AlarmList, AlarmRow
+    twin/        SiteTwin, PlanView, CompartmentTwin, CompartmentList, ClimateAssistantCard, AlarmMarker,
+                 SceneSvg (renders the generated scenes in twin/scenes/)
+    climate/     ConditionsCard, SetpointRow, PendingChanges, ConfirmSetpointsDialog
+    alarms/      AlarmSummaryCards, AlarmFiltersBar, AlarmTable (+ phone card list, skeleton), LocationCard
   pages/         Overview, ClimateControl, Alarms, placeholders, UiKit (/ui)
   data/          Mock generator and pure domain logic: climate model, KPIs, chart series,
-                 setpoint validation, psychrometrics, alarm filters (all unit-tested)
+                 setpoint validation, psychrometrics, alarm filters, twin status and
+                 the setpoint preview model (all unit-tested)
   hooks/         useLiveClimate, useTheme, useSetpointDraft, useGreenhouse, useElementWidth
   state/         Reducer + context for setpoints, alarms and the selected compartment
-  styles/        tokens.css (design tokens), index.css (base + component classes)
+  styles/        tokens.css (design, scene and motion tokens), twin.css (scene materials), index.css
+scripts/
+  extract-twin.mjs  Turns the isometric SVG scenes in the design files into compact scene data
   lib/           Formatting, site clock, seeded noise
   types/         Domain types
 ```
@@ -73,6 +78,10 @@ Rules followed throughout:
 - Pages compose the components and own the state.
 
 Every UI primitive and its states can be viewed at **`/ui`**.
+
+### The digital twin
+
+The twin is drawn as SVG, not WebGL. The design files contain the isometric scenes as precomputed SVG, so `scripts/extract-twin.mjs` lifts them out into compact node trees (`src/components/twin/scenes/`). The parts that change at runtime, such as status glows, crop colours, vent angles and the energy-screen position, are `{{placeholders}}` that `SceneSvg` fills in. Static parts are rendered once and cached. This keeps the scenes pixel-accurate to the design, about 13 kB gzipped each, accessible (labels and markers are real buttons), and printable. Run `node scripts/extract-twin.mjs` after the design files change.
 
 ## From design tokens to code
 

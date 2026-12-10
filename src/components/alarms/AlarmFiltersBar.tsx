@@ -38,7 +38,7 @@ export function AlarmFiltersBar({ filters, onChange, severityCounts, compartment
         ref={searchRef}
         id="alarm-search"
         type="search"
-        placeholder="Search alarm or ID"
+        placeholder="Search alarm, ID or location"
         value={filters.query}
         onChange={(e) => set({ query: e.target.value })}
         leading={<Search size={16} aria-hidden="true" />}

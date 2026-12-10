@@ -34,7 +34,7 @@ export const PendingChangesCard = forwardRef<HTMLButtonElement, PendingChangesPr
       </CardHeader>
       <div className="flex flex-col gap-4 px-5 pb-5 pt-4">
         {changes.length === 0 ? (
-          <p className="text-text-3">No changes yet. Move a slider or type a value to review it here before anything is sent.</p>
+          <p className="text-text-3">No changes yet. Move a slider and watch the twin preview its effect.</p>
         ) : (
           <ul className="m-0 flex list-none flex-col gap-3 p-0">
             {changes.map((c) => (

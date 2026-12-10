@@ -47,7 +47,7 @@ export function filterAlarms(alarms: readonly Alarm[], f: AlarmFilters): Alarm[]
       f.severities.includes(a.severity) &&
       (f.compartment === 'all' || a.compartmentId === f.compartment) &&
       (f.status === 'all' || a.status === f.status) &&
-      (!q || `${a.id} ${a.title} ${a.reading} ${a.reference}`.toLowerCase().includes(q)),
+      (!q || `${a.id} ${a.title} ${a.reading} ${a.reference} ${a.location?.where ?? ''}`.toLowerCase().includes(q)),
   );
 }
 
@@ -127,8 +127,8 @@ export function filtersFromParams(p: URLSearchParams): AlarmFilters {
 /** Only non-default values are written, so the plain /alarms URL means "no filters". */
 export function filtersToParams(f: AlarmFilters, keep?: URLSearchParams): URLSearchParams {
   const p = new URLSearchParams();
-  const highlight = keep?.get('highlight');
-  if (highlight) p.set('highlight', highlight);
+  const alarm = keep?.get('alarm');
+  if (alarm) p.set('alarm', alarm);
   if (f.query) p.set('q', f.query);
   if (f.severities.length !== SEVERITIES.length) p.set('severity', f.severities.join(','));
   if (f.compartment !== 'all') p.set('compartment', f.compartment);

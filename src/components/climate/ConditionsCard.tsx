@@ -45,17 +45,17 @@ export function ConditionsCard({ tiles, measuredAt, sensors, loading }: Conditio
     <Card aria-labelledby="conditions-title">
       <CardHeader title="Current conditions" titleId="conditions-title">
         <span className="ml-auto text-caption text-text-3">
-          {loading ? 'Connecting…' : `Measured ${formatTime(measuredAt)} · ${sensors}`}
+          {loading ? 'Connecting…' : `${sensors} · ${formatTime(measuredAt)}`}
         </span>
       </CardHeader>
       {loading ? (
-        <div className="grid grid-cols-2 gap-3 p-4 tablet:grid-cols-3 tablet:gap-4 tablet:p-5 desktop:grid-cols-4" aria-busy="true">
+        <div className="grid grid-cols-2 gap-3 p-4 tablet:grid-cols-3 tablet:gap-4 tablet:p-5 desktop:grid-cols-3" aria-busy="true">
           {tiles.map((t) => (
             <Skeleton key={t.id} height={88} className="block rounded-md" />
           ))}
         </div>
       ) : (
-        <dl className="m-0 grid grid-cols-2 gap-3 p-4 tablet:grid-cols-3 tablet:gap-4 tablet:p-5 desktop:grid-cols-4">
+        <dl className="m-0 grid grid-cols-2 gap-3 p-4 tablet:grid-cols-3 tablet:gap-4 tablet:p-5 desktop:grid-cols-3">
           {tiles.map((t) => (
             <Tile key={t.id} tile={t} />
           ))}

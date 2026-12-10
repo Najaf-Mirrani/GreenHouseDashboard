@@ -1,9 +1,7 @@
 import { useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
-import { Check } from 'lucide-react';
+import { Check, MapPin } from 'lucide-react';
 import type { Alarm } from '@/types';
 import { Button } from '@/components/ui/Button';
-import { buttonClasses } from '@/components/ui/button-styles';
 import { StatusIcon } from '@/components/ui/StatusIcon';
 import { TONE_LABEL, TONE_SOFT, TONE_TEXT, severityTone } from '@/components/ui/tone';
 import { formatClock, formatDuration } from '@/lib/format';
@@ -15,26 +13,40 @@ export interface AlarmRowProps {
   /** Current time, for "12 min ago". */
   now: number;
   onAcknowledge?: (id: string) => void;
-  /** Where "Details" goes. */
-  detailsHref?: string;
+  /** Select the alarm's compartment in the twin. */
+  onShowInTwin?: (alarm: Alarm) => void;
+}
+
+const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+
+/** "Alarm · 87 % RH, limit 85 % · sensor box 2B · 12 min ago" */
+function metaText(alarm: Alarm, now: number): string {
+  const parts = [[alarm.reading, alarm.reference].filter(Boolean).join(', ')];
+  const place = alarm.note ?? (alarm.location?.twin ? lowerFirst(alarm.location.twin.device) : undefined);
+  if (alarm.status === 'acknowledged') {
+    parts.push(`acknowledged by ${alarm.acknowledgedBy ?? 'operator'}`);
+  } else {
+    if (place) parts.push(place);
+    parts.push(alarm.status === 'resolved' ? formatClock(alarm.startedAt) : `${formatDuration(now - alarm.startedAt)} ago`);
+  }
+  return parts.join(' · ');
 }
 
 /** Alarm in a list · severity: alarm | warning | info · state: active | acknowledged | resolved. */
-export function AlarmRow({ alarm, compartmentNumber, now, onAcknowledge, detailsHref }: AlarmRowProps) {
+export function AlarmRow({ alarm, compartmentNumber, now, onAcknowledge, onShowInTwin }: AlarmRowProps) {
   const tone = severityTone(alarm.severity);
-  const statusLineRef = useRef<HTMLParagraphElement>(null);
+  const locateRef = useRef<HTMLButtonElement>(null);
   const ackRequested = useRef(false);
 
-  // After acknowledging, the button disappears: move focus to the confirmation so it isn't lost.
+  // After acknowledging, the button disappears: keep focus in the row on "Show in twin".
   useEffect(() => {
     if (alarm.status !== 'active' && ackRequested.current) {
       ackRequested.current = false;
-      statusLineRef.current?.focus();
+      locateRef.current?.focus();
     }
   }, [alarm.status]);
 
-  const detail = [alarm.reading, alarm.reference].filter(Boolean).join(', ');
-  const when = alarm.status === 'resolved' ? formatClock(alarm.startedAt) : `${formatDuration(now - alarm.startedAt)} ago`;
+  const where = `${alarm.title} in Compartment ${compartmentNumber}`;
 
   return (
     <li className="flex gap-3 border-b border-border px-5 py-3.5 last:border-b-0">
@@ -42,45 +54,33 @@ export function AlarmRow({ alarm, compartmentNumber, now, onAcknowledge, details
         <StatusIcon tone={tone} size={18} color="inherit" />
       </span>
       <div className="min-w-0 flex-1">
-        <p className={cn(alarm.status === 'active' ? 'font-semibold text-text' : 'font-medium text-text-2')}>
-          {alarm.title} in Compartment {compartmentNumber}
-        </p>
+        <p className={cn(alarm.status === 'active' ? 'font-semibold text-text' : 'font-medium text-text-2')}>{where}</p>
         <p className="mt-0.5 text-caption text-text-3">
-          <span className={cn('font-semibold', TONE_TEXT[tone])}>{TONE_LABEL[tone]}</span> · {detail} · {when}
+          <span className={cn('font-semibold', TONE_TEXT[tone])}>{TONE_LABEL[tone]}</span> · {metaText(alarm, now)}
         </p>
 
-        {alarm.status === 'active' ? (
+        {alarm.status !== 'resolved' && (
           <div className="mt-2 flex flex-wrap gap-2">
-            {onAcknowledge && (
+            {alarm.status === 'active' && onAcknowledge && (
               <Button
                 size="sm"
                 onClick={() => {
                   ackRequested.current = true;
                   onAcknowledge(alarm.id);
                 }}
-                aria-label={`Acknowledge: ${alarm.title} in Compartment ${compartmentNumber}`}
+                aria-label={`Acknowledge: ${where}`}
               >
                 <Check size={16} aria-hidden="true" />
                 Acknowledge
               </Button>
             )}
-            {detailsHref && (
-              <Link
-                to={detailsHref}
-                className={buttonClasses({ variant: 'ghost', size: 'sm' })}
-                aria-label={`Details: ${alarm.title} in Compartment ${compartmentNumber}`}
-              >
-                Details
-              </Link>
+            {onShowInTwin && (
+              <Button ref={locateRef} variant="ghost" size="sm" onClick={() => onShowInTwin(alarm)} aria-label={`Show in twin: ${where}`}>
+                <MapPin size={16} aria-hidden="true" />
+                Show in twin
+              </Button>
             )}
           </div>
-        ) : (
-          <p ref={statusLineRef} tabIndex={-1} className="mt-1 flex items-center gap-1.5 text-caption text-text-3 outline-none focus-visible:underline">
-            <Check size={14} aria-hidden="true" className="flex-none" />
-            {alarm.status === 'acknowledged'
-              ? `Acknowledged by ${alarm.acknowledgedBy ?? 'operator'}${alarm.acknowledgedAt ? ` at ${formatClock(alarm.acknowledgedAt)}` : ''}`
-              : `${alarm.resolution ?? 'Resolved'}${alarm.resolvedAt ? ` at ${formatClock(alarm.resolvedAt)}` : ''}`}
-          </p>
         )}
       </div>
     </li>

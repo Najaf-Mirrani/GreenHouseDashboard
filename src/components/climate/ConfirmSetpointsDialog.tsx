@@ -1,4 +1,4 @@
-import { useRef, type RefObject } from 'react';
+import { useRef, type ReactNode, type RefObject } from 'react';
 import { Check, Info, SlidersHorizontal } from 'lucide-react';
 import type { SetpointDiff } from '@/data/setpoints';
 import { Button } from '@/components/ui/Button';
@@ -14,6 +14,8 @@ interface ConfirmSetpointsDialogProps {
   effectiveAt: number;
   onCancel: () => void;
   onConfirm: () => void;
+  /** Predicted effect from the digital twin. */
+  prediction?: ReactNode;
   /** Where focus goes after applying, since the trigger is disabled by then. */
   finalFocusRef?: RefObject<HTMLElement | null>;
 }
@@ -32,6 +34,7 @@ export function ConfirmSetpointsDialog({
   effectiveAt,
   onCancel,
   onConfirm,
+  prediction,
   finalFocusRef,
 }: ConfirmSetpointsDialogProps) {
   const applyRef = useRef<HTMLButtonElement>(null);
@@ -87,12 +90,18 @@ export function ConfirmSetpointsDialog({
           ))}
         </tbody>
       </table>
-      {otherCompartments.length > 0 && (
-        <p className="mt-3 flex items-center gap-1.5 text-meta text-text-3">
-          <Info size={14} aria-hidden="true" className="flex-none" />
-          Only Compartment {compartmentNumber} changes. Compartments {listNumbers(otherCompartments)} keep their setpoints.
-        </p>
+      {prediction && (
+        <>
+          <h3 className="mt-4 text-caption font-semibold uppercase tracking-[0.05em] text-text-3">Predicted effect · digital twin model</h3>
+          <div className="mt-2">{prediction}</div>
+        </>
       )}
+      <p className="mt-3 flex items-center gap-1.5 text-meta text-text-3">
+        <Info size={14} aria-hidden="true" className="flex-none" />
+        {prediction
+          ? `Only Compartment ${compartmentNumber} changes. Predictions are estimates; you can revert at any time.`
+          : `Only Compartment ${compartmentNumber} changes.${otherCompartments.length ? ` Compartments ${listNumbers(otherCompartments)} keep their setpoints.` : ''}`}
+      </p>
     </Dialog>
   );
 }

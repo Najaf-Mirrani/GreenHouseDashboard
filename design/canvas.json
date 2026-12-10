@@ -6,9 +6,19 @@
  },
  "title": "GrowSense",
  "launch": {
-  "view": "canvas"
+  "view": "canvas",
+  "page": "v2"
  },
- "pages": [],
+ "pages": [
+  {
+   "id": "v1",
+   "name": "v1 · Foundation"
+  },
+  {
+   "id": "v2",
+   "name": "v2 · Digital twin"
+  }
+ ],
  "boards": {
   "Main.dc.html": {
    "x": 0,
@@ -111,6 +121,92 @@
    "w": 1440,
    "h": 5950,
    "title": "Design system"
+  },
+  "V2Overview.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1720,
+   "title": "v2 Overview · Desktop · Day (hover & click the twin)",
+   "page": "v2",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "V2OverviewTablet.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1024,
+   "h": 2560,
+   "title": "v2 Overview · Tablet · 2D plan default",
+   "page": "v2",
+   "is_interactive": true
+  },
+  "V2OverviewDark.dc.html": {
+   "x": 2624,
+   "y": 0,
+   "w": 1440,
+   "h": 1720,
+   "title": "v2 Overview · Desktop · Dark · Night 05:40",
+   "page": "v2",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "V2Climate.dc.html": {
+   "x": 0,
+   "y": 2960,
+   "w": 1440,
+   "h": 1520,
+   "title": "v2 Climate control · Desktop (move a slider: the twin previews it)",
+   "page": "v2",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "V2ClimateConfirm.dc.html": {
+   "x": 1520,
+   "y": 2960,
+   "w": 1440,
+   "h": 1520,
+   "title": "v2 Climate control · Confirm step with predicted effect",
+   "page": "v2",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "V2ClimateTablet.dc.html": {
+   "x": 3040,
+   "y": 2960,
+   "w": 1024,
+   "h": 2620,
+   "title": "v2 Climate control · Tablet · 2 changes previewed",
+   "page": "v2",
+   "is_interactive": true
+  },
+  "V2Alarms.dc.html": {
+   "x": 0,
+   "y": 5980,
+   "w": 1440,
+   "h": 1360,
+   "title": "v2 Alarms · Desktop (select an alarm to locate it)",
+   "page": "v2",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "V2AlarmsTablet.dc.html": {
+   "x": 1520,
+   "y": 5980,
+   "w": 1024,
+   "h": 1840,
+   "title": "v2 Alarms · Tablet",
+   "page": "v2",
+   "is_interactive": true
+  },
+  "V2DesignSystem.dc.html": {
+   "x": 0,
+   "y": 8220,
+   "w": 1440,
+   "h": 4900,
+   "title": "v2 Design system additions",
+   "page": "v2",
+   "expand": "fill"
   }
  },
  "order": [
@@ -125,7 +221,16 @@
   "AlarmsEmpty.dc.html",
   "AlarmsLoading.dc.html",
   "AlarmsTablet.dc.html",
-  "DesignSystem.dc.html"
+  "DesignSystem.dc.html",
+  "V2Overview.dc.html",
+  "V2OverviewTablet.dc.html",
+  "V2OverviewDark.dc.html",
+  "V2Climate.dc.html",
+  "V2ClimateConfirm.dc.html",
+  "V2ClimateTablet.dc.html",
+  "V2Alarms.dc.html",
+  "V2AlarmsTablet.dc.html",
+  "V2DesignSystem.dc.html"
  ],
  "notes": {
   "t1": {
@@ -162,6 +267,46 @@
    "w": 440,
    "fill": "green",
    "text": "React component map\n\n<AppShell> → <Sidebar variant=\"expanded|rail\"> + <TopBar> + <CompartmentSwitcher>\n<KpiCard status=\"normal|warning|alarm\" loading>\n<TrendChart series target band>\n<AlarmList> / <AlarmRow severity state>\n<ScreenVentPanel>\n<SetpointRow> (Slider + NumberStepper)\n<ConfirmDialog>\n<AlarmTable> + <AlarmFilters>\n<Button variant size> · <Badge> · <Tabs> · <Toggle> · <Input>\n\nTheme: CSS variables on .gs, dark = .gs.dark"
+  },
+  "v2t1": {
+   "x": 0,
+   "y": -260,
+   "text": "v2 · 1 · Overview with 3D digital twin",
+   "kind": "title1",
+   "maxW": 4064,
+   "page": "v2"
+  },
+  "v2t2": {
+   "x": 0,
+   "y": 2700,
+   "text": "v2 · 2 · Climate control with zoomed twin",
+   "kind": "title1",
+   "maxW": 4064,
+   "page": "v2"
+  },
+  "v2t3": {
+   "x": 0,
+   "y": 5720,
+   "text": "v2 · 3 · Alarms with location map",
+   "kind": "title1",
+   "maxW": 2544,
+   "page": "v2"
+  },
+  "v2t4": {
+   "x": 0,
+   "y": 7960,
+   "text": "v2 · 4 · Design system additions",
+   "kind": "title1",
+   "maxW": 1440,
+   "page": "v2"
+  },
+  "v2dev": {
+   "x": 1520,
+   "y": 8220,
+   "w": 460,
+   "fill": "green",
+   "page": "v2",
+   "text": "React + R3F component map (v2)\n\n<DigitalTwin view=\"3d|2d\" selected onSelect>\n  <Canvas> (R3F, orthographic camera, damping)\n    <Site> → <Compartment id status selected> → <CropRows crop> <RoofVents pct> <Screen pct kind> <PipeRail warm> <SensorBox>\n    <StatusGlow status> · <AlarmMarker position severity>\n  <Html> overlays: <CompartmentLabel> <TwinTooltip> <Hotspot>\n  <PlanView> (2D fallback, same props)\n<CompartmentList> · <ClimateAssistantCard>\n<KpiCard animateValue> · <TrendChart metric>\n<SetpointRow> → <PredictedEffect> → <ConfirmDialog>\n<AlarmTable onLocate> + <LocationMap>\n\nAll scene colours: --sc-* tokens · motion: --motion-* / --ease-*"
   }
  },
  "designSystems": []

@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { CircleCheck, Download, RefreshCw, X } from 'lucide-react';
+import { CircleCheck, Download, X } from 'lucide-react';
 import type { CompartmentId } from '@/types';
 import { AlarmFiltersBar } from '@/components/alarms/AlarmFiltersBar';
 import { AlarmSummaryCards } from '@/components/alarms/AlarmSummaryCards';
 import { AlarmCardList, AlarmTable, AlarmTableSkeleton } from '@/components/alarms/AlarmTable';
+import { LocationCard, type MapView } from '@/components/alarms/LocationCard';
 import { PageHeader } from '@/components/dashboard/PageHeader';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -26,8 +27,7 @@ import {
 import { COMPARTMENTS, SITE, getCompartment } from '@/data/site';
 import { useClimate, useGreenhouse } from '@/hooks/useGreenhouse';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
-
-const REFRESH_MS = 1200;
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 
 const compartmentLabel = (id: CompartmentId) => {
   const c = getCompartment(id);
@@ -45,26 +45,30 @@ function downloadCsv(csv: string, filename: string) {
 
 export function Alarms() {
   useDocumentTitle('Alarms');
-  const { alarms, acknowledgeAlarm } = useGreenhouse();
+  const { alarms, acknowledgeAlarm, selectCompartment } = useGreenhouse();
   const { connected, updatedAt: now } = useClimate();
   const [params, setParams] = useSearchParams();
   const filters = useMemo(() => filtersFromParams(params), [params]);
-  const highlightId = params.get('highlight');
+  const desktop = useMediaQuery('(min-width: 1280px)');
+  const [mapView, setMapView] = useState<MapView>('3d');
 
-  const [refreshing, setRefreshing] = useState(false);
-  const refreshTimer = useRef<number | undefined>(undefined);
-  useEffect(() => () => window.clearTimeout(refreshTimer.current), []);
+  // Selected alarm: ?alarm=… (from the climate assistant) or the newest open one.
+  const [selectedId, setSelectedId] = useState<string | null>(() => {
+    const wanted = params.get('alarm');
+    if (wanted && alarms.some((a) => a.id === wanted)) return wanted;
+    const open = alarms.filter((a) => a.status !== 'resolved').sort((a, b) => b.startedAt - a.startedAt);
+    return (open[0] ?? alarms[0])?.id ?? null;
+  });
+  const selected = alarms.find((a) => a.id === selectedId);
 
-  // A highlighted alarm (from Overview → Details) opens with its details showing.
-  const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set(highlightId ? [highlightId] : []));
-  const toggleDetails = useCallback((id: string) => {
-    setExpanded((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  }, []);
+  // Bring a linked alarm into view once the table is there.
+  const scrolledTo = useRef<string | null>(null);
+  const linkedId = params.get('alarm');
+  useEffect(() => {
+    if (!connected || !linkedId || scrolledTo.current === linkedId) return;
+    scrolledTo.current = linkedId;
+    document.getElementById(`alarm-${linkedId}`)?.scrollIntoView({ block: 'center' });
+  }, [connected, linkedId]);
 
   const setFilters = (next: AlarmFilters) => setParams(filtersToParams(next, params), { replace: true });
 
@@ -72,21 +76,7 @@ export function Alarms() {
   const visible = useMemo(() => filterAlarms(ranged, filters), [ranged, filters]);
   const summary = useMemo(() => summarise(inRange(alarms, '7d', now)), [alarms, now]);
   const severityCounts = useMemo(() => countBy(ranged, (a) => a.severity), [ranged]);
-  const loading = !connected || refreshing;
-
-  // Bring the highlighted row into view once the table is there.
-  const scrolledTo = useRef<string | null>(null);
-  useEffect(() => {
-    if (loading || !highlightId || scrolledTo.current === highlightId) return;
-    scrolledTo.current = highlightId;
-    document.getElementById(`alarm-${highlightId}`)?.scrollIntoView({ block: 'center' });
-  }, [loading, highlightId]);
-
-  const refresh = () => {
-    setRefreshing(true);
-    window.clearTimeout(refreshTimer.current);
-    refreshTimer.current = window.setTimeout(() => setRefreshing(false), REFRESH_MS);
-  };
+  const loading = !connected;
 
   const exportCsv = () => {
     const csv = toCsv(visible, (id) => getCompartment(id).number, now);
@@ -101,10 +91,23 @@ export function Alarms() {
     now,
     compartmentLabel,
     onAcknowledge: acknowledgeAlarm,
-    expanded,
-    onToggleDetails: toggleDetails,
-    highlightId,
+    selectedId,
+    onSelect: setSelectedId,
   };
+
+  const location = (
+    <LocationCard
+      alarm={selected}
+      now={now}
+      view={mapView}
+      onViewChange={setMapView}
+      compartmentLabel={compartmentLabel}
+      onAcknowledge={acknowledgeAlarm}
+      onOpenInTwin={(a) => selectCompartment(a.compartmentId)}
+      wide={!desktop}
+      className={desktop ? 'sticky top-[89px]' : undefined}
+    />
+  );
 
   return (
     <>
@@ -128,10 +131,6 @@ export function Alarms() {
                 </option>
               ))}
             </Select>
-            <Button variant="secondary" onClick={refresh} aria-busy={refreshing || undefined}>
-              <RefreshCw size={16} aria-hidden="true" className={refreshing ? 'motion-safe:animate-spin' : undefined} />
-              Refresh
-            </Button>
             <Button variant="secondary" onClick={exportCsv} disabled={loading || visible.length === 0}>
               <Download size={16} aria-hidden="true" />
               Export CSV
@@ -142,52 +141,50 @@ export function Alarms() {
 
       <AlarmSummaryCards summary={summary} />
 
-      <Card aria-label="Alarm log" className="overflow-hidden">
-        <AlarmFiltersBar filters={filters} onChange={setFilters} severityCounts={severityCounts} compartments={COMPARTMENTS} />
+      {!desktop && location}
 
-        {loading ? (
-          <div className="overflow-x-auto">
-            <AlarmTableSkeleton />
-          </div>
-        ) : visible.length === 0 ? (
-          <div className="flex flex-col items-center gap-3 px-6 py-[72px] text-center">
-            <span className="flex h-14 w-14 items-center justify-center rounded-full bg-ok-bg text-ok">
-              <CircleCheck size={28} aria-hidden="true" />
-            </span>
-            <h2 className="text-h3">No alarms match these filters</h2>
-            <p className="m-0 max-w-[440px] text-text-3">
-              {emptyMessage(filters, filters.compartment === 'all' ? null : getCompartment(filters.compartment).number)}
+      <div className="grid grid-cols-1 items-start gap-6 desktop:grid-cols-3">
+        <Card aria-label="Alarm log" className="min-w-0 overflow-hidden desktop:col-span-2">
+          <AlarmFiltersBar filters={filters} onChange={setFilters} severityCounts={severityCounts} compartments={COMPARTMENTS} />
+
+          {loading ? (
+            <div className="overflow-x-auto">
+              <AlarmTableSkeleton />
+            </div>
+          ) : visible.length === 0 ? (
+            <div className="flex flex-col items-center gap-3 px-6 py-16 text-center">
+              <span className="flex h-14 w-14 items-center justify-center rounded-full bg-ok-bg text-ok">
+                <CircleCheck size={28} aria-hidden="true" />
+              </span>
+              <h2 className="text-h3">No alarms match these filters</h2>
+              <p className="m-0 max-w-[440px] text-text-3">
+                {emptyMessage(filters, filters.compartment === 'all' ? null : getCompartment(filters.compartment).number)}
+              </p>
+              <Button variant="secondary" onClick={clearFilters}>
+                <X size={16} aria-hidden="true" />
+                Clear filters
+              </Button>
+            </div>
+          ) : (
+            <>
+              <div className="hidden overflow-x-auto tablet:block">
+                <AlarmTable {...listProps} />
+              </div>
+              <div className="tablet:hidden">
+                <AlarmCardList {...listProps} />
+              </div>
+            </>
+          )}
+
+          <div className="border-t border-border px-4 py-3 tablet:px-5">
+            <p className="m-0 text-meta text-text-3" aria-live="polite">
+              {footer}
             </p>
-            <Button variant="secondary" onClick={clearFilters}>
-              <X size={16} aria-hidden="true" />
-              Clear filters
-            </Button>
           </div>
-        ) : (
-          <>
-            <div className="hidden overflow-x-auto tablet:block">
-              <AlarmTable {...listProps} />
-            </div>
-            <div className="tablet:hidden">
-              <AlarmCardList {...listProps} />
-            </div>
-          </>
-        )}
+        </Card>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-3 tablet:px-5">
-          <p className="m-0 text-meta text-text-3" aria-live="polite">
-            {footer}
-          </p>
-          <nav aria-label="Pagination" className="flex gap-2">
-            <Button variant="secondary" size="sm" disabled>
-              Previous
-            </Button>
-            <Button variant="secondary" size="sm" disabled>
-              Next
-            </Button>
-          </nav>
-        </div>
-      </Card>
+        {desktop && location}
+      </div>
     </>
   );
 }

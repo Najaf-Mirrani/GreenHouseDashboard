@@ -37,9 +37,10 @@ export interface SetpointDraft {
 /**
  * Editable copy of a compartment's setpoints. Nothing reaches the climate computer until the
  * caller applies `values`; remount (e.g. `key={compartmentId}`) to start a draft for another compartment.
+ * `initial` starts the draft with suggested values (e.g. from the climate assistant).
  */
-export function useSetpointDraft(saved: Setpoints): SetpointDraft {
-  const [text, setTextState] = useState<DraftText>(() => toText(saved));
+export function useSetpointDraft(saved: Setpoints, initial?: Setpoints): SetpointDraft {
+  const [text, setTextState] = useState<DraftText>(() => toText(initial ?? saved));
 
   const { values, errors } = useMemo(() => {
     const parsed: Partial<Setpoints> = {};

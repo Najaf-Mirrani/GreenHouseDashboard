@@ -25,7 +25,7 @@ export function AlarmSummaryCards({ summary }: { summary: AlarmSummary }) {
       <SummaryCard label="Active" value={summary.active} icon={OctagonAlert} tone="alarm" />
       <SummaryCard label="Acknowledged" value={summary.acknowledged} icon={Eye} tone="warning" />
       <SummaryCard label="Resolved · 7 days" value={summary.resolved} icon={CircleCheck} tone="ok" />
-      <SummaryCard label="Median time to acknowledge" value={summary.medianAck} icon={Clock} tone="info" />
+      <SummaryCard label="Median time to ack." value={summary.medianAck} icon={Clock} tone="info" />
     </div>
   );
 }

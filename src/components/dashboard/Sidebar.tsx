@@ -1,6 +1,7 @@
 import { NavLink } from 'react-router-dom';
 import { CircleCheck } from 'lucide-react';
-import { SITE } from '@/data/site';
+import { AUTOPILOT, SITE } from '@/data/site';
+import { AssistantIcon } from '@/components/twin/icons';
 import { formatTime } from '@/lib/format';
 import { cn } from '@/lib/cn';
 import { Logo } from './Logo';
@@ -66,22 +67,29 @@ export function Sidebar({ variant, activeAlarmCount, syncedAt, className }: Side
       </ul>
 
       {rail ? (
-        <div className="mt-auto flex flex-col items-center gap-0.5 text-center text-tick text-side-muted">
-          <CircleCheck size={16} aria-hidden="true" className="text-side-ok" />
+        <div className="mt-auto flex flex-col items-center gap-1 text-center text-tick text-side-muted">
+          <AssistantIcon size={18} className="text-side-ok" />
           <span>
-            {online}/{total}
+            Autopilot
             <br />
-            online
+            {AUTOPILOT.on ? 'on' : 'off'}
           </span>
         </div>
       ) : (
-        <div className="mt-auto flex flex-col gap-1 rounded-toast border border-side-border p-3">
+        <div className="mt-auto flex flex-col gap-2 rounded-lg border border-side-border bg-white/[0.06] p-3.5">
           <div className="flex items-center gap-2 text-meta font-semibold text-side-strong">
-            <CircleCheck size={16} aria-hidden="true" className="flex-none text-side-ok" />
-            {online === total ? 'All controllers online' : `${total - online} controllers offline`}
+            <AssistantIcon size={16} className="flex-none text-side-ok" />
+            Climate autopilot
+            <span className="ml-auto text-tick font-bold text-side-ok">{AUTOPILOT.on ? 'ON' : 'OFF'}</span>
           </div>
-          <div className="text-caption text-side-muted">
-            {online} of {total} · synced <span className="tabular">{formatTime(syncedAt)}</span>
+          <p className="text-caption text-side-muted">
+            {AUTOPILOT.adjustmentsToday} automatic adjustments today. Setpoint changes still need your approval.
+          </p>
+          <div className="flex items-center gap-2 border-t border-side-border pt-2 text-caption text-side-muted">
+            <CircleCheck size={16} aria-hidden="true" className="flex-none text-side-ok" />
+            <span>
+              {online}/{total} controllers online<span className="sr-only">, synced {formatTime(syncedAt)}</span>
+            </span>
           </div>
         </div>
       )}

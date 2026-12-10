@@ -26,6 +26,12 @@ export interface KpiCardProps {
   trend?: number[];
   /** Reference value drawn as a dashed line on the sparkline when the status is not normal. */
   trendReference?: number | null;
+  /** v2 Overview: larger value (38 px). */
+  size?: "md" | "lg";
+  /** Heading level for the label; h3 when the cards sit under a section heading. */
+  headingLevel?: "h2" | "h3";
+  /** Changing this replays the value entrance (used when another compartment is selected). */
+  animateKey?: string;
   className?: string;
 }
 
@@ -56,6 +62,9 @@ export function KpiCard({
   reference,
   trend,
   trendReference,
+  size = "md",
+  headingLevel: Heading = "h2",
+  animateKey,
   className,
 }: KpiCardProps) {
   const titleId = useId();
@@ -77,12 +86,12 @@ export function KpiCard({
   const tone = statusTone(status);
   return (
     <section aria-labelledby={titleId} className={cn(cardBase, CARD_STATUS[status], className)} data-status={status}>
-      <h2 id={titleId} className="flex items-center gap-2 text-body font-semibold text-text-2">
+      <Heading id={titleId} className="flex items-center gap-2 text-body font-semibold text-text-2">
         <span className="flex text-text-3">{icon}</span>
         {label}
-      </h2>
-      <div className="flex min-w-0 items-baseline gap-1.5">
-        <span className="text-kpi font-semibold tabular">{value}</span>
+      </Heading>
+      <div key={animateKey} className={cn("flex min-w-0 items-baseline gap-1.5", animateKey !== undefined && "twin-value-in")}>
+        <span className={cn("font-semibold tabular", size === "lg" ? "text-[38px] leading-[44px] tracking-[-0.02em]" : "text-kpi")}>{value}</span>
         {unit && <span className="truncate text-body font-medium text-text-3">{unit}</span>}
         {delta && (
           <span className="ml-auto whitespace-nowrap text-caption font-semibold text-text-3 tabular">

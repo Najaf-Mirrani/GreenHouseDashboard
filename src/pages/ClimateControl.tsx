@@ -1,47 +1,36 @@
-import { useMemo, useRef, useState, useCallback } from 'react';
-import { Link } from 'react-router-dom';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { ChevronRight, Clock } from 'lucide-react';
-import type { Compartment, Reading, SetpointKey, Setpoints } from '@/types';
+import type { Compartment, CompartmentId, Reading, SetpointKey, Setpoints } from '@/types';
 import { ConditionsCard } from '@/components/climate/ConditionsCard';
 import { ConfirmSetpointsDialog } from '@/components/climate/ConfirmSetpointsDialog';
 import { PendingChangesBar, PendingChangesCard } from '@/components/climate/PendingChanges';
-import { SetpointHistory } from '@/components/climate/SetpointHistory';
 import { SetpointRow } from '@/components/climate/SetpointRow';
-import { TemperatureProfile } from '@/components/climate/TemperatureProfile';
-import { LiveIndicator } from '@/components/dashboard/LiveIndicator';
-import { PageHeader } from '@/components/dashboard/PageHeader';
+import { CompartmentTwin, PredictionCells, type TwinMode } from '@/components/twin/CompartmentTwin';
 import { Badge } from '@/components/ui/Badge';
 import { Card, CardHeader } from '@/components/ui/Card';
-import { TabPanel, Tabs } from '@/components/ui/Tabs';
+import { StatusIcon } from '@/components/ui/StatusIcon';
 import { Toast } from '@/components/ui/Toast';
+import { statusTone } from '@/components/ui/tone';
 import { DAY_END, DAY_START, NIGHT_END, NIGHT_START, assess, isDosingPeriod } from '@/data/climate';
 import { buildConditions } from '@/data/conditions';
 import { SETPOINT_DEFINITIONS, describeDiff, pendingLabel } from '@/data/setpoints';
 import { COMPARTMENTS } from '@/data/site';
+import { SENSOR_BOXES, STATUS_WORD, isNight, openAlarmsFor, predictEffect, suggestedSetpoints } from '@/data/twin';
 import { useClimate, useGreenhouse, useSelectedCompartment } from '@/hooks/useGreenhouse';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useSetpointDraft } from '@/hooks/useSetpointDraft';
+import { useSiteTwin } from '@/hooks/useSiteTwin';
 import { hourOfDay, isoWeek, MINUTE, siteNow } from '@/lib/clock';
 import { formatClock, formatNumber, withUnit } from '@/lib/format';
+import { cn } from '@/lib/cn';
 
-type Section = 'setpoints' | 'heating' | 'ventilation' | 'screens' | 'co2';
-
-const SECTIONS: ReadonlyArray<{ value: Section; label: string }> = [
-  { value: 'setpoints', label: 'Setpoints' },
-  { value: 'heating', label: 'Heating' },
-  { value: 'ventilation', label: 'Ventilation' },
-  { value: 'screens', label: 'Screens' },
-  { value: 'co2', label: 'CO₂ dosing' },
-];
-
-const SENSORS: Record<Compartment['id'], string> = {
-  c1: 'sensor boxes 1A and 1C',
-  c2: 'sensor boxes 2B and 2D',
-  c3: 'sensor boxes 3A and 3B',
-  c4: 'sensor boxes 4A and 4C',
-};
+/** The six condition tiles shown next to the twin, in the design's order. */
+const CONDITION_TILES = ['air', 'rh', 'co2', 'head', 'dew', 'hd'];
 
 const hh = (h: number) => `${String(h).padStart(2, '0')}:00`;
+
+const isCompartmentId = (v: string | null): v is CompartmentId => COMPARTMENTS.some((c) => c.id === v);
 
 /** Live line under each setpoint label, e.g. "Now 20.8 °C (day period)". */
 function liveContext(key: SetpointKey, id: Compartment['id'], r: Reading, sp: Setpoints): string {
@@ -67,29 +56,46 @@ function liveContext(key: SetpointKey, id: Compartment['id'], r: Reading, sp: Se
 export function ClimateControl() {
   useDocumentTitle('Climate control');
   const { compartment } = useSelectedCompartment();
-  const [section, setSection] = useState<Section>('setpoints');
+  const { selectCompartment } = useGreenhouse();
+  const [params, setParams] = useSearchParams();
+
+  // Links from the Overview: ?compartment=c2 selects it, &suggestion=humidity prefills the assistant's values once.
+  const [prefillFor, setPrefillFor] = useState<CompartmentId | null>(() => {
+    const id = params.get('compartment');
+    return isCompartmentId(id) && params.get('suggestion') === 'humidity' ? id : null;
+  });
+  // The router updates the URL asynchronously: remember which query was handled so it runs once.
+  const handledQuery = useRef<string | null>(null);
+  useEffect(() => {
+    const query = params.toString();
+    if (!params.has('compartment') && !params.has('suggestion')) return;
+    if (handledQuery.current === query) return;
+    handledQuery.current = query;
+    const id = params.get('compartment');
+    if (isCompartmentId(id)) selectCompartment(id);
+    setParams({}, { replace: true });
+  }, [params, selectCompartment, setParams]);
 
   return (
     <>
-      <ClimateHeader compartment={compartment} />
-      <Tabs idPrefix="climate" label="Climate sections" items={SECTIONS} value={section} onChange={setSection} />
-      <TabPanel idPrefix="climate" value={section}>
-        {section === 'setpoints' ? (
-          // Remount per compartment so a half-finished draft never carries over to another one.
-          <SetpointsSection key={compartment.id} compartment={compartment} />
-        ) : (
-          <SectionPlaceholder title={SECTIONS.find((s) => s.value === section)?.label ?? ''} />
-        )}
-      </TabPanel>
+      <ClimateHeader compartment={compartment} onSelect={selectCompartment} />
+      {/* Remount per compartment so a half-finished draft never carries over to another one. */}
+      <SetpointsSection
+        key={compartment.id}
+        compartment={compartment}
+        prefill={prefillFor === compartment.id}
+        onPrefillUsed={() => setPrefillFor(null)}
+      />
     </>
   );
 }
 
-function ClimateHeader({ compartment }: { compartment: Compartment }) {
-  const { connected, updatedAt } = useClimate();
+function ClimateHeader({ compartment, onSelect }: { compartment: Compartment; onSelect: (id: CompartmentId) => void }) {
+  const { updatedAt } = useClimate();
+  const { byId } = useSiteTwin();
   return (
-    <PageHeader
-      above={
+    <div className="flex flex-wrap items-end gap-4">
+      <div className="min-w-0 flex-[1_1_380px]">
         <nav aria-label="Breadcrumb">
           <ol className="m-0 flex list-none items-center gap-1.5 p-0 text-caption text-text-3">
             <li>
@@ -98,61 +104,86 @@ function ClimateHeader({ compartment }: { compartment: Compartment }) {
               </Link>
             </li>
             <li aria-hidden="true" className="flex">
-              <ChevronRight size={14} />
+              <ChevronRight size={12} />
             </li>
             <li aria-current="page">Compartment {compartment.number}</li>
           </ol>
         </nav>
-      }
-      title={`Compartment ${compartment.number} · ${compartment.crop} (${compartment.variety})`}
-      description={`Week ${isoWeek(updatedAt)} · planted ${compartment.plantedOn} · ${formatNumber(compartment.areaHa, 1)} ha · climate computer in automatic control`}
-      actions={
-        <>
-          <LiveIndicator connected={connected} updatedAt={updatedAt} prefix="Live ·" />
-          <Badge tone="ok">Automatic control</Badge>
-        </>
-      }
-    />
+        <h1 className="mt-1 text-h1">
+          Compartment {compartment.number} · {compartment.crop} ({compartment.variety})
+        </h1>
+        <p className="mt-1 text-text-3">
+          Week {isoWeek(updatedAt)} · planted {compartment.plantedOn} · {formatNumber(compartment.areaHa, 1)} ha · automatic control
+        </p>
+      </div>
+      <div role="group" aria-label="Compartment" className="inline-flex max-w-full flex-wrap rounded-md border border-border bg-surface-2 p-[3px]">
+        {COMPARTMENTS.map((c) => {
+          const status = byId[c.id].status;
+          const on = c.id === compartment.id;
+          return (
+            <button
+              key={c.id}
+              type="button"
+              aria-pressed={on}
+              aria-label={`Compartment ${c.number}, ${c.crop}, ${STATUS_WORD[status]}`}
+              onClick={() => onSelect(c.id)}
+              className={cn(
+                'inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-sm border-0 px-3 text-meta font-semibold transition-colors focus-ring-tight desktop:h-8',
+                on ? 'bg-surface text-text shadow-sm' : 'bg-transparent text-text-2 hover:text-text',
+              )}
+            >
+              <StatusIcon tone={statusTone(status)} size={16} />
+              C{c.number}<span className="hidden desktop:inline"> {c.crop}</span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
   );
 }
 
-function SectionPlaceholder({ title }: { title: string }) {
-  return (
-    <Card className="p-8 text-center">
-      <h2 className="text-h3">{title}</h2>
-      <p className="mx-auto mt-1 max-w-md text-text-3">
-        Detailed {title.toLowerCase()} settings are outside the scope of this demo. The Setpoints tab is fully interactive.
-      </p>
-    </Card>
-  );
+interface SetpointsSectionProps {
+  compartment: Compartment;
+  /** Start the draft with the climate assistant's suggestion. */
+  prefill: boolean;
+  onPrefillUsed: () => void;
 }
 
-function SetpointsSection({ compartment }: { compartment: Compartment }) {
+function SetpointsSection({ compartment, prefill, onPrefillUsed }: SetpointsSectionProps) {
   const { setpoints: allSetpoints, setpointHistory, alarms, applySetpoints } = useGreenhouse();
   const { connected, updatedAt, compartments } = useClimate();
+  const { byId } = useSiteTwin();
   const saved = allSetpoints[compartment.id];
   const climate = compartments[compartment.id];
-  const draft = useSetpointDraft(saved);
+  const [initial] = useState(() => (prefill ? suggestedSetpoints(saved) : undefined));
+  const draft = useSetpointDraft(saved, initial);
+  const [mode, setMode] = useState<TwinMode>(initial ? 'preview' : 'live');
+
+  useEffect(() => {
+    if (prefill) onPrefillUsed();
+  }, [prefill, onPrefillUsed]);
 
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const setpointsHeadingRef = useRef<HTMLHeadingElement>(null);
   const focusAfterDialogRef = useRef<HTMLElement | null>(null);
 
-  const humidityAlarmSince = alarms.find(
-    (a) => a.compartmentId === compartment.id && a.metric === 'humidity' && a.status !== 'resolved',
-  )?.startedAt;
-  const tiles = useMemo(
-    () => buildConditions(compartment.id, climate, saved, humidityAlarmSince),
-    [compartment.id, climate, saved, humidityAlarmSince],
-  );
-  const history = useMemo(
-    () => setpointHistory.filter((e) => e.compartmentId === compartment.id).slice(0, 4),
+  const openAlarms = useMemo(() => openAlarmsFor(compartment.id, alarms), [compartment.id, alarms]);
+  const humidityAlarmSince = openAlarms.find((a) => a.metric === 'humidity')?.startedAt;
+  const tiles = useMemo(() => {
+    const all = buildConditions(compartment.id, climate, saved, humidityAlarmSince);
+    return CONDITION_TILES.flatMap((id) => all.filter((t) => t.id === id));
+  }, [compartment.id, climate, saved, humidityAlarmSince]);
+  const reading = climate.current;
+  const prediction = useMemo(() => predictEffect(compartment.id, reading, saved, draft.values), [compartment.id, reading, saved, draft.values]);
+  const lastChange = useMemo(
+    () => setpointHistory.find((e) => e.compartmentId === compartment.id),
     [setpointHistory, compartment.id],
   );
-  const lastChange = history[0];
   const errorCount = Object.keys(draft.errors).length;
+  const changeCount = draft.changes.length;
   const others = COMPARTMENTS.filter((c) => c.id !== compartment.id).map((c) => c.number);
+  const [boxA, boxB] = SENSOR_BOXES[compartment.id];
 
   const openReview = () => {
     focusAfterDialogRef.current = null; // Cancel returns focus to the button that opened it.
@@ -164,7 +195,13 @@ function SetpointsSection({ compartment }: { compartment: Compartment }) {
     // The review buttons are disabled once nothing is pending, so move focus to the section.
     focusAfterDialogRef.current = setpointsHeadingRef.current;
     setConfirmOpen(false);
+    setMode('live');
     setToast(`Setpoints applied to Compartment ${compartment.number} · ${formatClock(siteNow())}`);
+  };
+
+  const discard = () => {
+    draft.reset();
+    setMode('live');
   };
 
   const closeToast = useCallback(() => setToast(null), []);
@@ -174,14 +211,27 @@ function SetpointsSection({ compartment }: { compartment: Compartment }) {
     errorCount,
     crop: compartment.crop,
     onReview: openReview,
-    onDiscard: draft.reset,
+    onDiscard: discard,
   };
 
   return (
-    <div className="grid grid-cols-1 items-start gap-6 desktop:grid-cols-3">
-      <div className="flex min-w-0 flex-col gap-6 desktop:col-span-2">
-        <ConditionsCard tiles={tiles} measuredAt={updatedAt} sensors={SENSORS[compartment.id]} loading={!connected} />
+    <div className="grid grid-cols-1 items-start gap-6 desktop:grid-cols-12 desktop:grid-rows-[auto_1fr]">
+      <div className="min-w-0 desktop:col-span-7 desktop:row-start-1">
+        <CompartmentTwin
+          compartment={compartment}
+          status={byId[compartment.id].status}
+          reading={climate.current}
+          alarms={openAlarms}
+          prediction={prediction}
+          humidityLimit={saved.humidityLimit}
+          changeCount={changeCount}
+          mode={mode}
+          onModeChange={setMode}
+          night={isNight(updatedAt)}
+        />
+      </div>
 
+      <div className="flex min-w-0 flex-col gap-6 desktop:col-span-5 desktop:col-start-8 desktop:row-span-2 desktop:row-start-1">
         <Card aria-labelledby="setpoints-title" className="overflow-hidden">
           <CardHeader
             title={
@@ -190,7 +240,7 @@ function SetpointsSection({ compartment }: { compartment: Compartment }) {
               </span>
             }
             titleId="setpoints-title"
-            subtitle="Changes are reviewed before they are sent to the climate computer."
+            subtitle="Changes preview in the twin first, then you confirm."
           >
             {lastChange && (
               <Badge tone="neutral" icon={<Clock size={14} aria-hidden="true" />}>
@@ -207,35 +257,44 @@ function SetpointsSection({ compartment }: { compartment: Compartment }) {
               saved={saved[def.key]}
               context={liveContext(def.key, compartment.id, climate.current, saved)}
               error={draft.errors[def.key]}
-              onTextChange={(text) => draft.setText(def.key, text)}
-              onValueChange={(value) => draft.setValue(def.key, value)}
-              onStep={(direction) => draft.step(def.key, direction)}
+              onTextChange={(text) => {
+                draft.setText(def.key, text);
+                setMode('preview');
+              }}
+              onValueChange={(value) => {
+                draft.setValue(def.key, value);
+                setMode('preview');
+              }}
+              onStep={(direction) => {
+                draft.step(def.key, direction);
+                setMode('preview');
+              }}
             />
           ))}
         </Card>
+        <PendingChangesCard {...pendingProps} className="hidden desktop:block" />
       </div>
 
-      <div className="grid min-w-0 grid-cols-1 items-start gap-6 tablet:grid-cols-2 desktop:flex desktop:flex-col desktop:items-stretch">
-        <PendingChangesCard {...pendingProps} className="hidden desktop:block" />
-        <TemperatureProfile saved={saved} pending={draft.values} />
-        <SetpointHistory entries={history} now={updatedAt} />
+      <div className="min-w-0 desktop:col-span-7 desktop:row-start-2">
+        <ConditionsCard tiles={tiles} measuredAt={updatedAt} sensors={`Sensor boxes ${boxA} and ${boxB}`} loading={!connected} />
       </div>
 
       <PendingChangesBar {...pendingProps} className="desktop:hidden" />
 
       {/* One announcement for screen readers as the pending state changes. */}
       <p className="sr-only" role="status">
-        {pendingLabel(draft.changes.length, errorCount)}
+        {pendingLabel(changeCount, errorCount)}
       </p>
 
       <ConfirmSetpointsDialog
-        open={confirmOpen && draft.changes.length > 0}
+        open={confirmOpen && changeCount > 0}
         compartmentNumber={compartment.number}
         otherCompartments={others}
         changes={draft.changes}
         effectiveAt={siteNow() + MINUTE}
         onCancel={() => setConfirmOpen(false)}
         onConfirm={confirm}
+        prediction={<PredictionCells prediction={prediction} changeCount={changeCount} humidityLimit={saved.humidityLimit} compact />}
         finalFocusRef={focusAfterDialogRef}
       />
       <Toast open={toast !== null} onDismiss={closeToast}>
