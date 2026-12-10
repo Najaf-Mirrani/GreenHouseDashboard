@@ -1,12 +1,12 @@
 import { createContext } from 'react';
 import type { CompartmentId, Setpoints } from '@/types';
 import type { LiveClimate } from '@/hooks/useLiveClimate';
-import type { GreenhouseState } from './greenhouse';
+import type { GreenhouseState, SetpointChangeInput } from './greenhouse';
 
 export interface GreenhouseActions {
   selectCompartment: (id: CompartmentId) => void;
-  /** Persist new setpoints; `changes` are human-readable lines for the history log. */
-  applySetpoints: (id: CompartmentId, next: Setpoints, changes: string[]) => void;
+  /** Persist new setpoints; `changes` (setpoint, old and new value) go to the history log. */
+  applySetpoints: (id: CompartmentId, next: Setpoints, changes: SetpointChangeInput[]) => void;
   acknowledgeAlarm: (alarmId: string) => void;
 }
 

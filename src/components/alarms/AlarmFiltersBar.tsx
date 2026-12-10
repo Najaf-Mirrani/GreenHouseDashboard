@@ -1,4 +1,5 @@
 import { useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Search, X } from 'lucide-react';
 import type { AlarmSeverity, CompartmentId } from '@/types';
 import { SEVERITIES, hasActiveFilters, type AlarmFilters } from '@/data/alarmFilters';
@@ -8,8 +9,9 @@ import { Chip } from '@/components/ui/Chip';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
 import { StatusIcon } from '@/components/ui/StatusIcon';
-import { TONE_LABEL, severityTone } from '@/components/ui/tone';
-import { STATUS_LABEL } from './alarm-text';
+import { severityTone } from '@/components/ui/tone';
+import { compartmentLabel, severityWord } from '@/i18n/labels';
+import { ALARM_STATUSES, statusLabel } from './alarm-text';
 
 interface AlarmFiltersBarProps {
   filters: AlarmFilters;
@@ -21,6 +23,7 @@ interface AlarmFiltersBarProps {
 
 /** Search, severity chips, compartment and status selects, and Clear filters. */
 export function AlarmFiltersBar({ filters, onChange, severityCounts, compartments }: AlarmFiltersBarProps) {
+  const { t } = useTranslation('alarms');
   const searchRef = useRef<HTMLInputElement>(null);
   const set = (patch: Partial<AlarmFilters>) => onChange({ ...filters, ...patch });
 
@@ -32,29 +35,29 @@ export function AlarmFiltersBar({ filters, onChange, severityCounts, compartment
   return (
     <div className="flex flex-wrap items-center gap-3 border-b border-border px-4 py-4 tablet:px-5">
       <label htmlFor="alarm-search" className="sr-only">
-        Search alarms
+        {t('filters.searchLabel')}
       </label>
       <Input
         ref={searchRef}
         id="alarm-search"
         type="search"
-        placeholder="Search alarm, ID or location"
+        placeholder={t('filters.searchPlaceholder')}
         value={filters.query}
         onChange={(e) => set({ query: e.target.value })}
         leading={<Search size={16} aria-hidden="true" />}
         wrapperClassName="w-full tablet:w-[300px] desktop:w-[260px]"
       />
 
-      <div role="group" aria-label="Severity" className="flex flex-wrap gap-2">
+      <div role="group" aria-label={t('filters.severity')} className="flex flex-wrap gap-2">
         {SEVERITIES.map((s) => {
           const tone = severityTone(s);
           return (
             <Chip key={s} pressed={filters.severities.includes(s)} onClick={() => toggleSeverity(s)}>
               <StatusIcon tone={tone} size={16} color="inherit" />
-              {TONE_LABEL[tone]}
+              {severityWord(s)}
               <Count>
                 {severityCounts[s] ?? 0}
-                <span className="sr-only"> alarms</span>
+                <span className="sr-only">{t('filters.countSuffix')}</span>
               </Count>
             </Chip>
           );
@@ -62,7 +65,7 @@ export function AlarmFiltersBar({ filters, onChange, severityCounts, compartment
       </div>
 
       <label htmlFor="alarm-compartment" className="sr-only">
-        Compartment
+        {t('filters.compartment')}
       </label>
       <Select
         id="alarm-compartment"
@@ -70,16 +73,16 @@ export function AlarmFiltersBar({ filters, onChange, severityCounts, compartment
         onChange={(e) => set({ compartment: e.target.value as AlarmFilters['compartment'] })}
         wrapperClassName="w-[calc(50%-6px)] sm:w-[170px]"
       >
-        <option value="all">All compartments</option>
+        <option value="all">{t('filters.allCompartments')}</option>
         {compartments.map((c) => (
           <option key={c.id} value={c.id}>
-            C{c.number} · {c.crop}
+            {compartmentLabel(c)}
           </option>
         ))}
       </Select>
 
       <label htmlFor="alarm-status" className="sr-only">
-        Status
+        {t('filters.status')}
       </label>
       <Select
         id="alarm-status"
@@ -87,10 +90,10 @@ export function AlarmFiltersBar({ filters, onChange, severityCounts, compartment
         onChange={(e) => set({ status: e.target.value as AlarmFilters['status'] })}
         wrapperClassName="w-[calc(50%-6px)] sm:w-[160px]"
       >
-        <option value="all">All statuses</option>
-        {(Object.keys(STATUS_LABEL) as Array<keyof typeof STATUS_LABEL>).map((s) => (
+        <option value="all">{t('filters.allStatuses')}</option>
+        {ALARM_STATUSES.map((s) => (
           <option key={s} value={s}>
-            {STATUS_LABEL[s]}
+            {statusLabel(s)}
           </option>
         ))}
       </Select>
@@ -102,7 +105,7 @@ export function AlarmFiltersBar({ filters, onChange, severityCounts, compartment
             searchRef.current?.focus();
           }}>
           <X size={16} aria-hidden="true" />
-          Clear filters
+          {t('filters.clear')}
         </Button>
       )}
     </div>

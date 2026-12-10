@@ -4,6 +4,7 @@
  * Pure functions, so they are easy to test and cheap to memoise.
  */
 import type { MetricKey, Reading, Setpoints } from '@/types';
+import { t } from '@/i18n';
 import { HOUR, MINUTE, hourOfDay, startOfDay } from '@/lib/clock';
 import { NIGHT_END, NIGHT_START, TEMPERATURE_DEAD_BAND, isDosingPeriod, targetTemperature } from './climate';
 
@@ -118,21 +119,26 @@ export function summarise(metric: ChartMetric, series: ChartSeries): SeriesSumma
   switch (metric) {
     case 'temperature':
       extra = {
-        label: 'Within dead band',
+        label: t('overview:chart.extra.withinDeadBand'),
         value: share((p) => !!p.band && p.value >= p.band[0] && p.value <= p.band[1]),
-        unit: '% of time',
+        unit: t('overview:chart.extra.shareOfTime'),
         decimals: 0,
       };
       break;
     case 'humidity':
-      extra = { label: 'Above limit', value: share((p) => p.reference !== null && p.value > p.reference), unit: '% of time', decimals: 0 };
+      extra = {
+        label: t('overview:chart.extra.aboveLimit'),
+        value: share((p) => p.reference !== null && p.value > p.reference),
+        unit: t('overview:chart.extra.shareOfTime'),
+        decimals: 0,
+      };
       break;
     case 'co2': {
       const dosing = pts.filter((p) => p.band);
       extra = {
-        label: 'On target while dosing',
+        label: t('overview:chart.extra.onTargetDosing'),
         value: share((p) => !!p.band && p.value >= p.band[0] && p.value <= p.band[1], dosing),
-        unit: '% of time',
+        unit: t('overview:chart.extra.shareOfTime'),
         decimals: 0,
       };
       break;
@@ -141,7 +147,7 @@ export function summarise(metric: ChartMetric, series: ChartSeries): SeriesSumma
       // Daily light integral: µmol/m²/s × seconds → mol/m².
       const step = pts.length > 1 && pts[1] ? (pts[1].time - first.time) / 1000 : 300;
       const dli = pts.reduce((acc, p) => acc + p.value * step, 0) / 1e6;
-      extra = { label: 'Light sum · 24 h', value: dli, unit: 'mol/m²', decimals: 1 };
+      extra = { label: t('overview:chart.extra.lightSum'), value: dli, unit: 'mol/m²', decimals: 1 };
       break;
     }
   }

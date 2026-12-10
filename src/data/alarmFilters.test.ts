@@ -1,6 +1,7 @@
 import type { Alarm } from '@/types';
 import { HOUR } from '@/lib/clock';
-import { DEFAULT_FILTERS, filterAlarms, filtersFromParams, filtersToParams, inRange, median, summarise, toCsv } from './alarmFilters';
+import { i18n } from '@/i18n';
+import { DEFAULT_FILTERS, emptyMessage, filterAlarms, filtersFromParams, filtersToParams, inRange, median, summarise, toCsv } from './alarmFilters';
 
 const now = Date.UTC(2026, 11, 9, 14, 32);
 const alarm = (over: Partial<Alarm>): Alarm => ({
@@ -63,5 +64,37 @@ describe('toCsv', () => {
   it('quotes cells that need it', () => {
     const csv = toCsv([alarm({ title: 'Vent "3B", stuck' })], () => 2, now);
     expect(csv.split('\r\n')[1]).toContain('"Vent ""3B"", stuck"');
+  });
+});
+
+describe('emptyMessage', () => {
+  it('builds one sentence per language', async () => {
+    expect(emptyMessage({ ...DEFAULT_FILTERS, status: 'active' }, 3)).toBe(
+      'There are no active alarms in Compartment 3 in the last 7 days. Everything there is running within its limits.',
+    );
+    expect(emptyMessage({ ...DEFAULT_FILTERS, query: 'vent' }, null)).toBe(
+      'There are no alarms in any compartment matching “vent” in the last 7 days. Try another compartment, status or time range.',
+    );
+    await i18n.changeLanguage('nl');
+    try {
+      expect(emptyMessage({ ...DEFAULT_FILTERS, status: 'active' }, 3)).toBe(
+        'Er zijn geen actieve alarmen in Afdeling 3 in de afgelopen 7 dagen. Alles daar draait binnen de grenzen.',
+      );
+    } finally {
+      await i18n.changeLanguage('en');
+    }
+  });
+});
+
+describe('search in Dutch', () => {
+  it('matches the translated title as well as the English one', async () => {
+    const log = [alarm({ id: 'A-2481' }), alarm({ id: 'A-2480', title: 'CO₂ below target' })];
+    await i18n.changeLanguage('nl');
+    try {
+      expect(filterAlarms(log, { ...DEFAULT_FILTERS, query: 'luchtvochtigheid' }).map((a) => a.id)).toEqual(['A-2481']);
+      expect(filterAlarms(log, { ...DEFAULT_FILTERS, query: 'humidity' }).map((a) => a.id)).toEqual(['A-2481']);
+    } finally {
+      await i18n.changeLanguage('en');
+    }
   });
 });

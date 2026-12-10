@@ -1,6 +1,7 @@
+import { useTranslation } from 'react-i18next';
 import type { CompartmentId } from '@/types';
 import type { CompartmentSummary } from '@/hooks/useSiteTwin';
-import { STATUS_WORD } from '@/data/twin';
+import { cropName, statusWord } from '@/i18n/labels';
 import { StatusIcon } from '@/components/ui/StatusIcon';
 import { statusTone } from '@/components/ui/tone';
 import { formatNumber } from '@/lib/format';
@@ -16,8 +17,9 @@ interface CompartmentListProps {
 
 /** Rows next to the twin: status, crop, what needs attention, temperature and humidity. */
 export function CompartmentList({ summaries, selectedId, onSelect, onHover }: CompartmentListProps) {
+  const { t } = useTranslation('twin');
   return (
-    <div role="group" aria-label="Select compartment" className="flex flex-col gap-1">
+    <div role="group" aria-label={t('site.selectCompartment')} className="flex flex-col gap-1">
       {summaries.map((s) => {
         const c = s.compartment;
         const sel = c.id === selectedId;
@@ -41,13 +43,13 @@ export function CompartmentList({ summaries, selectedId, onSelect, onHover }: Co
             </span>
             <span className="min-w-0">
               <span className="block font-semibold">
-                C{c.number} · {c.crop} <span className="font-medium text-text-3">· {STATUS_WORD[s.status]}</span>
+                C{c.number} · {cropName(c.crop)} <span className="whitespace-nowrap font-medium text-text-3">· {statusWord(s.status)}</span>
               </span>
               <span className="block truncate text-caption text-text-3">{s.attention}</span>
             </span>
             <span className="text-right tabular">
               <span className="block font-semibold">{formatNumber(s.reading.temperature, 1)} °C</span>
-              <span className="block text-caption text-text-3">{formatNumber(s.reading.humidity)} % RH</span>
+              <span className="block text-caption text-text-3">{formatNumber(s.reading.humidity)} {t('units.rh')}</span>
             </span>
           </button>
         );

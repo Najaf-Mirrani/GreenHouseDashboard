@@ -5,7 +5,7 @@ import { CURRENT_USER, DEFAULT_COMPARTMENT, INITIAL_SETPOINTS } from '@/data/sit
 import { useLiveClimate, type LiveClimateOptions } from '@/hooks/useLiveClimate';
 import { siteNow } from '@/lib/clock';
 import { GreenhouseContext, LiveClimateContext } from './context';
-import { greenhouseReducer, type GreenhouseState } from './greenhouse';
+import { greenhouseReducer, type GreenhouseState, type SetpointChangeInput } from './greenhouse';
 
 function createInitialState(): GreenhouseState {
   const now = siteNow();
@@ -32,7 +32,7 @@ export function GreenhouseProvider({ children, liveOptions }: Props) {
     () => ({
       ...state,
       selectCompartment: (id: GreenhouseState['selectedId']) => dispatch({ type: 'selectCompartment', id }),
-      applySetpoints: (id: GreenhouseState['selectedId'], next: GreenhouseState['setpoints'][typeof id], changes: string[]) =>
+      applySetpoints: (id: GreenhouseState['selectedId'], next: GreenhouseState['setpoints'][typeof id], changes: SetpointChangeInput[]) =>
         dispatch({ type: 'applySetpoints', id, next, changes, at: siteNow(), by: CURRENT_USER.short }),
       acknowledgeAlarm: (alarmId: string) =>
         dispatch({ type: 'acknowledgeAlarm', alarmId, at: siteNow(), by: CURRENT_USER.short }),

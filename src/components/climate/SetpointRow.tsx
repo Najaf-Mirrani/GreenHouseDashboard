@@ -1,6 +1,7 @@
 import { History, OctagonAlert } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import type { SetpointDefinition } from '@/data/setpoints';
-import { formatSetpointWithUnit } from '@/data/setpoints';
+import { formatSetpointWithUnit, formatStep, setpointHelp, setpointLabel, setpointName } from '@/data/setpoints';
 import { Badge } from '@/components/ui/Badge';
 import { NumberStepper } from '@/components/ui/NumberStepper';
 import { Slider } from '@/components/ui/Slider';
@@ -30,8 +31,10 @@ export function SetpointRow({ def, text, value, saved, context, error, onTextCha
   const helpId = `${inputId}-help`;
   const errorId = `${inputId}-error`;
   const changed = !error && Math.abs(value - saved) > 1e-9;
-  const name = def.label.toLowerCase();
-  const stepText = `${def.step} ${def.unit}`;
+  const { t } = useTranslation('climate');
+  const label = setpointLabel(def.key);
+  const name = setpointName(def.key);
+  const stepText = formatStep(def);
 
   return (
     <div
@@ -45,10 +48,10 @@ export function SetpointRow({ def, text, value, saved, context, error, onTextCha
     >
       <div className="min-w-0 [grid-area:info]">
         <label htmlFor={inputId} className="text-body font-semibold text-text">
-          {def.label}
+          {label}
         </label>
         <p id={helpId} className="mt-0.5 text-caption text-text-3">
-          {def.help}
+          {setpointHelp(def.key)}
         </p>
         <p className="mt-1.5 text-meta text-text-2">{context}</p>
       </div>
@@ -60,7 +63,7 @@ export function SetpointRow({ def, text, value, saved, context, error, onTextCha
         max={def.max}
         step={def.step}
         onChange={onValueChange}
-        label={`${def.label}, slider`}
+        label={t('setpoints.row.slider', { label })}
         valueText={formatSetpointWithUnit(def, value)}
         minLabel={formatSetpointWithUnit(def, def.min)}
         maxLabel={formatSetpointWithUnit(def, def.max)}
@@ -73,8 +76,8 @@ export function SetpointRow({ def, text, value, saved, context, error, onTextCha
           onValueChange={onTextChange}
           onDecrement={() => onStep(-1)}
           onIncrement={() => onStep(1)}
-          decrementLabel={`Decrease ${name} by ${stepText}`}
-          incrementLabel={`Increase ${name} by ${stepText}`}
+          decrementLabel={t('setpoints.row.decrease', { name, step: stepText })}
+          incrementLabel={t('setpoints.row.increase', { name, step: stepText })}
           unit={def.unit}
           min={def.min}
           max={def.max}
@@ -89,10 +92,10 @@ export function SetpointRow({ def, text, value, saved, context, error, onTextCha
           </p>
         ) : changed ? (
           <Badge tone="info" icon={<History size={14} aria-hidden="true" />} className="self-start">
-            Was {formatSetpointWithUnit(def, saved)}
+            {t('setpoints.row.was', { value: formatSetpointWithUnit(def, saved) })}
           </Badge>
         ) : (
-          <span className="text-meta leading-6 text-text-3">Saved setpoint</span>
+          <span className="text-meta leading-6 text-text-3">{t('setpoints.row.saved')}</span>
         )}
       </div>
     </div>

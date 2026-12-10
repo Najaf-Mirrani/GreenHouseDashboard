@@ -1,16 +1,18 @@
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { buttonClasses } from '@/components/ui/button-styles';
 import { PageHeader } from '@/components/dashboard/PageHeader';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 
 export function NotFound() {
-  useDocumentTitle('Page not found');
+  const { t } = useTranslation('shell');
+  useDocumentTitle(t('notFound.title'));
   return (
     <>
-      <PageHeader title="Page not found" description="The page you are looking for does not exist." />
+      <PageHeader title={t('notFound.title')} description={t('notFound.description')} />
       <div>
         <Link to="/" className={buttonClasses({ variant: 'primary' })}>
-          Go to overview
+          {t('notFound.back')}
         </Link>
       </div>
     </>

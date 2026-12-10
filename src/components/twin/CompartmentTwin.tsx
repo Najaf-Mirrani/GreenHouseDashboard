@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Moon, Sun, TrendingUp } from 'lucide-react';
+import { Trans, useTranslation } from 'react-i18next';
 import type { Alarm, Compartment, Reading, Status } from '@/types';
 import { Card } from '@/components/ui/Card';
 import { WEATHER } from '@/data/site';
@@ -8,6 +9,7 @@ import { SENSOR_BOXES, arrowText, type Prediction } from '@/data/twin';
 import { formatClock, formatNumber, formatTime } from '@/lib/format';
 import { markerText } from '@/hooks/useSiteTwin';
 import { cn } from '@/lib/cn';
+import { alarmText, compartmentName, cropName, lookup, severityWord } from '@/i18n/labels';
 import { AlarmMarker } from './AlarmMarker';
 import { markerKind } from './marker-kind';
 import { SceneSvg, type SceneBindings } from './SceneSvg';
@@ -52,6 +54,12 @@ const HOT = {
   pipeMarker: [64.36, 76],
 } as const;
 
+/** "SW 18 km/h" → "ZW 18 km/h": only the compass direction is translated (keys in the shell namespace). */
+function windText(wind: string) {
+  const [direction = '', ...rest] = wind.split(' ');
+  return [lookup(`shell:compass.${direction}`, direction), ...rest].join(' ');
+}
+
 const SENSOR_METRICS: ReadonlySet<string> = new Set(['temperature', 'humidity', 'co2']);
 
 function Hot({ at, code, children, tone }: { at: readonly [number, number]; code: string; children: string; tone?: 'alarm' | 'warn' | 'pending' }) {
@@ -75,6 +83,7 @@ function Pred({ label, value, sub, compact }: { label: string; value: string; su
 
 /** The four predicted-effect cells, shared with the confirm dialog. */
 export function PredictionCells({ prediction, changeCount, humidityLimit, compact }: { prediction: Prediction; changeCount: number; humidityLimit: number; compact?: boolean }) {
+  const { t } = useTranslation('climate');
   const p = prediction;
   const any = changeCount > 0;
   const rh = any ? `${p.humidity.from} % → ≈ ${p.humidity.to} %` : `${p.humidity.from} %`;
@@ -82,18 +91,26 @@ export function PredictionCells({ prediction, changeCount, humidityLimit, compac
     <dl className={cn('m-0 grid grid-cols-2', compact ? 'gap-2' : 'gap-3 tablet:grid-cols-4')}>
       <Pred
         compact={compact}
-        label={compact ? 'Roof vents' : 'Roof vents (lee)'}
+        label={compact ? t('prediction.vents') : t('prediction.ventsLee')}
         value={arrowText(p.vents, '%')}
-        sub={compact ? undefined : p.vents.to >= 25 ? 'CO₂ dosing pauses above 25 %' : 'Leeward side'}
+        sub={compact ? undefined : p.vents.to >= 25 ? t('prediction.ventsPause') : t('prediction.leeward')}
       />
-      <Pred compact={compact} label="Pipe rail" value={arrowText(p.pipe, '°C')} sub={compact ? undefined : 'Setpoint follows day temperature'} />
+      <Pred compact={compact} label={t('prediction.pipe')} value={arrowText(p.pipe, '°C')} sub={compact ? undefined : t('prediction.pipeSub')} />
       <Pred
         compact={compact}
-        label={compact ? 'Humidity · 40 min' : 'Humidity in 40 min'}
+        label={compact ? t('prediction.humidityCompact') : t('prediction.humidity')}
         value={rh}
-        sub={compact ? undefined : any ? (p.humidity.to <= humidityLimit ? 'Back under the limit' : 'Still above the limit') : `Limit ${humidityLimit} %`}
+        sub={
+          compact
+            ? undefined
+            : any
+              ? p.humidity.to <= humidityLimit
+                ? t('prediction.backUnder')
+                : t('prediction.stillAbove')
+              : t('prediction.limit', { value: humidityLimit })
+        }
       />
-      <Pred compact={compact} label="Gas use" value={any ? p.gas.text : '±0 %'} sub={compact ? undefined : 'vs. current strategy'} />
+      <Pred compact={compact} label={t('prediction.gas')} value={any ? p.gas.text : '±0 %'} sub={compact ? undefined : t('prediction.gasSub')} />
     </dl>
   );
 }
@@ -111,6 +128,7 @@ export function CompartmentTwin({
   onModeChange,
   night,
 }: CompartmentTwinProps) {
+  const { t } = useTranslation('climate');
   const navigate = useNavigate();
   const preview = mode === 'preview' && changeCount > 0;
   const p = prediction;
@@ -150,31 +168,35 @@ export function CompartmentTwin({
   const sensorAlarm = alarm && atSensor && alarm.location?.twin?.device.endsWith(boxA) ? (alarm.severity === 'alarm' ? 'alarm' : 'warn') : undefined;
   const pending = (v: { changed: boolean }) => (preview && v.changed ? 'pending' : undefined);
   const pipeAlarm = alarm && !atSensor;
-  const where = (alarm?.location?.twin?.device ?? '').toLowerCase();
+  const text = alarm ? alarmText(alarm) : null;
+  const where = (text?.device ?? '').toLowerCase();
+  const severity = alarm ? severityWord(alarm.severity === 'alarm' ? 'alarm' : 'warning') : '';
+  const name = compartmentName(compartment);
 
-  const sceneLabel =
-    `3D view of Compartment ${compartment.number}: ${compartment.crop.toLowerCase()}, energy screen ${screen} % closed, ` +
-    `roof vents ${vents} % open, heating pipe rail ${pipe} °C` +
-    (alarm ? `. ${alarm.severity === 'alarm' ? 'Alarm' : 'Warning'} at ${where}.` : '.');
+  const sceneValues = { compartment: name, crop: cropName(compartment.crop).toLowerCase(), screen, vents, pipe };
+  const sceneLabel = alarm ? t('twin.sceneAlarm', { ...sceneValues, severity, where }) : t('twin.scene', sceneValues);
 
   return (
     <Card aria-labelledby="twin-card-title" className="min-w-0 overflow-hidden">
       <div className="flex flex-wrap items-center gap-3 border-b border-border px-5 py-4">
         <div className="min-w-0 flex-[1_1_220px]">
           <h2 id="twin-card-title" className="text-h3">
-            Live twin · Compartment {compartment.number}
+            {t('twin.title', { compartment: name })}
           </h2>
           <p className="text-caption text-text-3">
             {preview ? (
-              'Previewing pending changes · predicted state in ~40 min'
+              t('twin.previewSubtitle')
             ) : (
-              <>
-                Live state · <span className="tabular">{formatTime(reading.time)}</span> · hover values update every 5 s
-              </>
+              <Trans
+                t={t}
+                i18nKey="twin.liveSubtitle"
+                values={{ time: formatTime(reading.time) }}
+                components={{ time: <span className="tabular" /> }}
+              />
             )}
           </p>
         </div>
-        <div role="group" aria-label="Twin state" className="inline-flex rounded-md border border-border bg-surface-2 p-[3px]">
+        <div role="group" aria-label={t('twin.stateGroup')} className="inline-flex rounded-md border border-border bg-surface-2 p-[3px]">
           {(['live', 'preview'] as const).map((m) => {
             const on = m === 'preview' ? preview : !preview;
             return (
@@ -190,7 +212,7 @@ export function CompartmentTwin({
                 )}
               >
                 {m === 'preview' && <TrendingUp size={16} aria-hidden="true" />}
-                {m === 'live' ? 'Live' : 'Preview changes'}
+                {m === 'live' ? t('twin.live') : t('twin.preview')}
               </button>
             );
           })}
@@ -203,19 +225,19 @@ export function CompartmentTwin({
           <div role="img" aria-label={sceneLabel} className="absolute inset-0" />
           <Hot at={HOT.boxA} code={boxA} tone={sensorAlarm}>{`${formatNumber(reading.temperature, 1)} °C · ${formatNumber(reading.humidity)} %`}</Hot>
           <Hot at={HOT.boxB} code={boxB}>{`${formatNumber(reading.temperature + 0.1, 1)} °C · ${formatNumber(reading.humidity - 1)} %`}</Hot>
-          <Hot at={HOT.vents} code="V" tone={pending(p.vents)}>{`Vents ${preview ? arrowText(p.vents, '%') : `${p.vents.from} %`}`}</Hot>
-          <Hot at={HOT.screen} code="S" tone={pending(p.screen)}>{`Energy screen ${preview ? arrowText(p.screen, '%') : `${p.screen.from} %`}`}</Hot>
+          <Hot at={HOT.vents} code="V" tone={pending(p.vents)}>{t('twin.vents', { value: preview ? arrowText(p.vents, '%') : `${p.vents.from} %` })}</Hot>
+          <Hot at={HOT.screen} code="S" tone={pending(p.screen)}>{t('twin.screen', { value: preview ? arrowText(p.screen, '%') : `${p.screen.from} %` })}</Hot>
           <Hot at={HOT.pipe} code="H" tone={pending(p.pipe) ?? (pipeAlarm ? (alarm?.severity === 'alarm' ? 'alarm' : 'warn') : undefined)}>
-            {`Pipe rail ${preview ? arrowText(p.pipe, '°C') : `${p.pipe.from} °C`}`}
+            {t('twin.pipe', { value: preview ? arrowText(p.pipe, '°C') : `${p.pipe.from} °C` })}
           </Hot>
-          <Hot at={HOT.co2} code="C">{`CO₂ ${formatNumber(reading.co2)} ppm`}</Hot>
+          <Hot at={HOT.co2} code="C">{t('twin.co2', { value: formatNumber(reading.co2) })}</Hot>
           {alarm && kind && (
             <AlarmMarker
               kind={kind}
               x={atSensor ? HOT.marker[0] : HOT.pipeMarker[0]}
               y={atSensor ? HOT.marker[1] : HOT.pipeMarker[1]}
               {...markerText(alarm, reading, reading.time)}
-              label={`${alarm.severity === 'alarm' ? 'Alarm' : 'Warning'}: ${alarm.title.toLowerCase()}, ${alarm.reading} at ${where}. Open alarm`}
+              label={t('twin.marker', { severity, title: text?.title.toLowerCase() ?? '', reading: text?.reading ?? '', where })}
               onClick={() => navigate(`/alarms?alarm=${alarm.id}`)}
             />
           )}
@@ -223,14 +245,14 @@ export function CompartmentTwin({
         <div className="twin-glass absolute left-4 top-4 z-[3] px-2.5 py-1.5">
           <span className="flex items-center gap-1.5 text-caption font-semibold">
             {night ? <Moon size={14} aria-hidden="true" /> : <Sun size={14} aria-hidden="true" />}
-            {night ? 'Night' : 'Day'} · <span className="tabular">{formatClock(reading.time)}</span>
-            <span className="hidden sm:inline">· leeward side, wind {WEATHER.wind}</span>
+            {night ? t('night', { ns: 'common' }) : t('day', { ns: 'common' })} · <span className="tabular">{formatClock(reading.time)}</span>
+            <span className="hidden sm:inline">{t('twin.wind', { wind: windText(WEATHER.wind) })}</span>
           </span>
         </div>
       </div>
 
       <div className="border-t border-border px-5 py-4">
-        <h3 className="sr-only">{preview ? 'Predicted effect' : 'Current state'}</h3>
+        <h3 className="sr-only">{preview ? t('twin.predictedHeading') : t('twin.currentHeading')}</h3>
         <PredictionCells prediction={prediction} changeCount={changeCount} humidityLimit={humidityLimit} />
       </div>
     </Card>

@@ -1,4 +1,5 @@
 import { useEffect, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { CircleCheck, X } from 'lucide-react';
 
 interface ToastProps {
@@ -14,10 +15,11 @@ interface ToastProps {
  * when it appears.
  */
 export function Toast({ open, onDismiss, children, duration = 8000 }: ToastProps) {
+  const { t } = useTranslation('shell');
   useEffect(() => {
     if (!open) return;
-    const t = setTimeout(onDismiss, duration);
-    return () => clearTimeout(t);
+    const timer = setTimeout(onDismiss, duration);
+    return () => clearTimeout(timer);
   }, [open, onDismiss, duration]);
 
   return (
@@ -28,7 +30,7 @@ export function Toast({ open, onDismiss, children, duration = 8000 }: ToastProps
           <span>{children}</span>
           <button
             type="button"
-            aria-label="Dismiss"
+            aria-label={t('ui.dismiss')}
             onClick={onDismiss}
             className="flex h-8 w-8 flex-none cursor-pointer items-center justify-center rounded-sm border-0 bg-transparent text-surface focus-ring-tight"
           >

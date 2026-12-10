@@ -1,8 +1,10 @@
 import { useId, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { Status } from '@/types';
 import { Badge } from '@/components/ui/Badge';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { TONE_LABEL, statusTone } from '@/components/ui/tone';
+import { statusTone } from '@/components/ui/tone';
+import { statusShortWord, statusWord } from '@/i18n/labels';
 import { cn } from '@/lib/cn';
 import { Sparkline } from './Sparkline';
 
@@ -18,7 +20,7 @@ export interface KpiCardProps {
   unit?: string;
   /** Formatted change, e.g. "−0.2". */
   delta?: string;
-  /** Spoken explanation of the delta. */
+  /** Spoken explanation of the delta. Defaults to "change in the last hour". */
   deltaLabel?: string;
   /** Footer text, e.g. "Target 21.0 °C". */
   reference?: string;
@@ -58,7 +60,7 @@ export function KpiCard({
   value,
   unit,
   delta,
-  deltaLabel = 'change in the last hour',
+  deltaLabel,
   reference,
   trend,
   trendReference,
@@ -67,11 +69,12 @@ export function KpiCard({
   animateKey,
   className,
 }: KpiCardProps) {
+  const { t } = useTranslation('overview');
   const titleId = useId();
   if (status === 'loading') {
     return (
-      <section aria-busy="true" aria-label={`${label}, loading`} className={cn(cardBase, className)}>
-        <span className="sr-only">Loading {label.toLowerCase()}</span>
+      <section aria-busy="true" aria-label={t('kpi.loadingAria', { label })} className={cn(cardBase, className)}>
+        <span className="sr-only">{t('kpi.loadingSr', { label: label.toLowerCase() })}</span>
         <Skeleton width="55%" height={20} />
         <Skeleton width="70%" height={40} />
         <Skeleton height={36} />
@@ -96,7 +99,7 @@ export function KpiCard({
         {delta && (
           <span className="ml-auto whitespace-nowrap text-caption font-semibold text-text-3 tabular">
             {delta}
-            <span className="sr-only"> {deltaLabel}</span>
+            <span className="sr-only"> {deltaLabel ?? t('kpi.deltaLabel')}</span>
           </span>
         )}
       </div>
@@ -110,7 +113,18 @@ export function KpiCard({
       )}
       <div className="flex items-center justify-between gap-2 whitespace-nowrap text-meta text-text-3">
         <span className="truncate tabular">{reference}</span>
-        <Badge tone={tone}>{TONE_LABEL[tone]}</Badge>
+        <Badge tone={tone}>
+          {statusShortWord(status) === statusWord(status) ? (
+            statusWord(status)
+          ) : (
+            <>
+              <span aria-hidden="true" title={statusWord(status)}>
+                {statusShortWord(status)}
+              </span>
+              <span className="sr-only">{statusWord(status)}</span>
+            </>
+          )}
+        </Badge>
       </div>
     </section>
   );

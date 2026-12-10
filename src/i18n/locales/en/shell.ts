@@ -1,3 +1,72 @@
 /** Text for the shell area. Keep keys in sync with ../nl/shell.ts (the type check enforces it). */
-const shell = {};
+const shell = {
+  documentTitle: '{{title}} · GreenHouse',
+  skipToContent: 'Skip to content',
+  loading: 'Loading dashboard…',
+  nav: {
+    label: 'Main',
+    overview: 'Overview',
+    climate: 'Climate',
+    irrigation: 'Irrigation',
+    alarms: 'Alarms',
+    reports: 'Reports',
+    settings: 'Settings',
+    // Screen-reader text after the count badge; English has always read "active alarms".
+    activeAlarms_one: 'active alarms',
+    activeAlarms_other: 'active alarms',
+  },
+  sidebar: {
+    autopilot: 'Climate autopilot',
+    on: 'ON',
+    off: 'OFF',
+    adjustments_one: '{{count}} automatic adjustment today. Setpoint changes still need your approval.',
+    adjustments_other: '{{count}} automatic adjustments today. Setpoint changes still need your approval.',
+    controllersOnline: '{{online}}/{{total}} controllers online',
+    synced: ', synced {{time}}',
+    railAutopilot: 'Autopilot',
+    railOn: 'on',
+    railOff: 'off',
+  },
+  site: {
+    switchLabel: 'Switch site: {{name}}, {{location}}',
+    summary_one: '{{region}} · {{area}} ha · {{count}} compartment',
+    summary_other: '{{region}} · {{area}} ha · {{count}} compartments',
+    current: 'Current site',
+    otherSites: 'Other sites are not part of this demo.',
+  },
+  topBar: {
+    search: 'Search compartments, sensors, alarms',
+    searchToggle: 'Search',
+    sunrise: 'Sunrise {{time}}',
+    sunset: 'Sunset {{time}}',
+    outsideConditions: 'Outside conditions',
+    outside: 'outside',
+    themeToDark: 'Switch to dark theme',
+    themeToLight: 'Switch to light theme',
+    account: 'Account menu: {{name}}, {{role}}',
+  },
+  roles: { headGrower: 'head grower' },
+  compass: { N: 'N', NE: 'NE', E: 'E', SE: 'SE', S: 'S', SW: 'SW', W: 'W', NW: 'NW' },
+  live: {
+    updated: 'Live · updated',
+    connecting: 'Connecting to climate computer…',
+  },
+  placeholder: {
+    eyebrow: 'All compartments · {{location}}',
+    title: '{{title}} isn’t part of this prototype',
+    body: 'This concept focuses on climate monitoring and control. Overview, Climate and Alarms are fully designed and working.',
+    back: 'Back to overview',
+  },
+  notFound: {
+    title: 'Page not found',
+    description: 'The page you are looking for does not exist.',
+    back: 'Go to overview',
+  },
+  ui: {
+    close: 'Close',
+    dismiss: 'Dismiss',
+    on: 'On',
+    off: 'Off',
+  },
+};
 export default shell;

@@ -1,8 +1,11 @@
 import { Bell, ChartColumn, Droplet, LayoutGrid, SlidersHorizontal, Thermometer, type LucideIcon } from 'lucide-react';
 
+/** Navigation id; the label is `shell:nav.<id>`, translated at render. */
+export type NavId = 'overview' | 'climate' | 'irrigation' | 'alarms' | 'reports' | 'settings';
+
 export interface NavItem {
   to: string;
-  label: string;
+  id: NavId;
   icon: LucideIcon;
   /** Shows the active-alarm count badge. */
   showsAlarmCount?: boolean;
@@ -11,10 +14,10 @@ export interface NavItem {
 }
 
 export const NAV_ITEMS: readonly NavItem[] = [
-  { to: '/', label: 'Overview', icon: LayoutGrid, mobile: true },
-  { to: '/climate', label: 'Climate', icon: Thermometer, mobile: true },
-  { to: '/irrigation', label: 'Irrigation', icon: Droplet },
-  { to: '/alarms', label: 'Alarms', icon: Bell, showsAlarmCount: true, mobile: true },
-  { to: '/reports', label: 'Reports', icon: ChartColumn, mobile: true },
-  { to: '/settings', label: 'Settings', icon: SlidersHorizontal },
+  { to: '/', id: 'overview', icon: LayoutGrid, mobile: true },
+  { to: '/climate', id: 'climate', icon: Thermometer, mobile: true },
+  { to: '/irrigation', id: 'irrigation', icon: Droplet },
+  { to: '/alarms', id: 'alarms', icon: Bell, showsAlarmCount: true, mobile: true },
+  { to: '/reports', id: 'reports', icon: ChartColumn, mobile: true },
+  { to: '/settings', id: 'settings', icon: SlidersHorizontal },
 ];

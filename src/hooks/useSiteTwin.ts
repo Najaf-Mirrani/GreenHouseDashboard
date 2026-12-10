@@ -3,7 +3,9 @@ import type { Alarm, Compartment, CompartmentId, Reading, Setpoints, Status } fr
 import { actuatorsFor } from '@/data/actuators';
 import { targetTemperature } from '@/data/climate';
 import { COMPARTMENTS } from '@/data/site';
-import { attentionText, compartmentAria, compartmentStatus } from '@/data/twin';
+import { attentionSubject, attentionText, compartmentAria, compartmentStatus } from '@/data/twin';
+import { t } from '@/i18n';
+import { alarmText } from '@/i18n/labels';
 import { hourOfDay } from '@/lib/clock';
 import { formatDuration, formatNumber } from '@/lib/format';
 import { useClimate, useGreenhouse } from './useGreenhouse';
@@ -17,6 +19,8 @@ export interface CompartmentSummary {
   target: number;
   /** "Humidity above limit · 12 min", "All values within limits". */
   attention: string;
+  /** One lower-case word for the site health line: "humidity", "heating"; empty when all is fine. */
+  issue: string;
   /** Full spoken summary for buttons that select the compartment. */
   aria: string;
   vents: number;
@@ -44,18 +48,28 @@ function screenState(c: Compartment, reading: Reading) {
   const energy = actuators.find((a) => a.id === 'energy')?.position ?? 0;
   const blackout = actuators.find((a) => a.id === 'blackout')?.position ?? 0;
   // Chrysanthemum houses are short-day crops: the blackout screen is the one that matters.
-  if (c.crop === 'Chrysant') return { short: blackout ? `${blackout} %` : 'open', text: blackout ? `Blackout ${blackout} % closed` : 'Blackout open' };
-  return { short: energy ? `${energy} %` : 'open', text: energy ? `Screen ${energy} % closed` : 'Screen open' };
+  if (c.crop === 'Chrysant') {
+    return {
+      short: blackout ? `${blackout} %` : t('twin:state.open'),
+      text: blackout ? t('twin:state.blackoutClosed', { pct: blackout }) : t('twin:state.blackoutOpen'),
+    };
+  }
+  return {
+    short: energy ? `${energy} %` : t('twin:state.open'),
+    text: energy ? t('twin:state.screenClosed', { pct: energy }) : t('twin:state.screenOpen'),
+  };
 }
 
 /** Marker label for an alarm pinned in the twin. Measured alarms show the live value. */
 export function markerText(alarm: Alarm, reading: Reading, now: number): { title: string; detail: string } {
-  const device = alarm.location?.twin?.device ?? '';
+  const text = alarmText(alarm);
+  const device = text.device ?? '';
   if (alarm.metric === 'humidity') {
-    return { title: `Humidity ${formatNumber(reading.humidity)} %`, detail: `${device} · ${formatDuration(now - alarm.startedAt)}` };
+    return { title: t('twin:marker.humidity', { value: formatNumber(reading.humidity) }), detail: `${device} · ${formatDuration(now - alarm.startedAt)}` };
   }
-  const subject = alarm.title.replace(/ (below|above).*$/, '');
-  return { title: `${subject} ${alarm.reading}`, detail: `${device} · ${alarm.reference.replace('setpoint', 'set')}` };
+  const subject = text.title.replace(new RegExp(t('twin:marker.subjectStrip')), '');
+  const reference = text.reference.replace(t('twin:marker.refLong'), t('twin:marker.refShort'));
+  return { title: `${subject} ${text.reading}`, detail: `${device} · ${reference}` };
 }
 
 /** Live per-compartment summaries and the alarm markers for the site twin. */
@@ -79,9 +93,10 @@ export function useSiteTwin() {
         setpoints: sp,
         target: targetTemperature(hourOfDay(reading.time), sp),
         attention,
+        issue: attentionSubject(c.id, climate, sp, alarms),
         aria: compartmentAria(c, status, reading, attention),
         vents,
-        ventText: `Vents ${vents} %`,
+        ventText: t('twin:state.vents', { pct: vents }),
         screenShort: screen.short,
         screenText: screen.text,
       };

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ChevronRight, Clock } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import type { Compartment, CompartmentId, Reading, SetpointKey, Setpoints } from '@/types';
 import { ConditionsCard } from '@/components/climate/ConditionsCard';
 import { ConfirmSetpointsDialog } from '@/components/climate/ConfirmSetpointsDialog';
@@ -14,9 +15,9 @@ import { Toast } from '@/components/ui/Toast';
 import { statusTone } from '@/components/ui/tone';
 import { DAY_END, DAY_START, NIGHT_END, NIGHT_START, assess, isDosingPeriod } from '@/data/climate';
 import { buildConditions } from '@/data/conditions';
-import { SETPOINT_DEFINITIONS, describeDiff, pendingLabel } from '@/data/setpoints';
+import { SETPOINT_DEFINITIONS, pendingLabel } from '@/data/setpoints';
 import { COMPARTMENTS } from '@/data/site';
-import { SENSOR_BOXES, STATUS_WORD, isNight, openAlarmsFor, predictEffect, suggestedSetpoints } from '@/data/twin';
+import { SENSOR_BOXES, isNight, openAlarmsFor, predictEffect, suggestedSetpoints } from '@/data/twin';
 import { useClimate, useGreenhouse, useSelectedCompartment } from '@/hooks/useGreenhouse';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useSetpointDraft } from '@/hooks/useSetpointDraft';
@@ -24,6 +25,8 @@ import { useSiteTwin } from '@/hooks/useSiteTwin';
 import { hourOfDay, isoWeek, MINUTE, siteNow } from '@/lib/clock';
 import { formatClock, formatNumber, withUnit, formatMonthDay } from '@/lib/format';
 import { cn } from '@/lib/cn';
+import { t } from '@/i18n';
+import { compartmentName, cropName, statusWord } from '@/i18n/labels';
 
 /** The six condition tiles shown next to the twin, in the design's order. */
 const CONDITION_TILES = ['air', 'rh', 'co2', 'head', 'dew', 'hd'];
@@ -38,23 +41,32 @@ function liveContext(key: SetpointKey, id: Compartment['id'], r: Reading, sp: Se
   const temp = withUnit(formatNumber(r.temperature, 1), '°C');
   switch (key) {
     case 'dayTemp':
-      return h >= DAY_START && h < DAY_END ? `Now ${temp} (day period)` : `Starts at ${hh(DAY_START)}`;
+      return h >= DAY_START && h < DAY_END
+        ? t('climate:setpoints.context.dayNow', { temp })
+        : t('climate:setpoints.context.startsAt', { time: hh(DAY_START) });
     case 'nightTemp':
-      return h >= NIGHT_START || h < NIGHT_END ? `Now ${temp} (night period)` : `Starts at ${hh(NIGHT_START)}`;
+      return h >= NIGHT_START || h < NIGHT_END
+        ? t('climate:setpoints.context.nightNow', { temp })
+        : t('climate:setpoints.context.startsAt', { time: hh(NIGHT_START) });
     case 'humidityLimit': {
-      const above = r.humidity > sp.humidityLimit;
-      return `Now ${withUnit(formatNumber(r.humidity), '%')} · ${above ? 'above' : 'below'} limit`;
+      const value = withUnit(formatNumber(r.humidity), '%');
+      return r.humidity > sp.humidityLimit
+        ? t('climate:setpoints.context.humidityAbove', { value })
+        : t('climate:setpoints.context.humidityBelow', { value });
     }
     case 'co2Target': {
-      const co2 = withUnit(formatNumber(r.co2), 'ppm');
-      if (!isDosingPeriod(h)) return `Now ${co2} · dosing off at night`;
-      return `Now ${co2} · ${assess(id, 'co2', r, sp).status === 'normal' ? 'dosing' : 'dosing paused'}`;
+      const value = withUnit(formatNumber(r.co2), 'ppm');
+      if (!isDosingPeriod(h)) return t('climate:setpoints.context.co2Night', { value });
+      return assess(id, 'co2', r, sp).status === 'normal'
+        ? t('climate:setpoints.context.co2Dosing', { value })
+        : t('climate:setpoints.context.co2Paused', { value });
     }
   }
 }
 
 export function ClimateControl() {
-  useDocumentTitle('Climate control');
+  const { t } = useTranslation('climate');
+  useDocumentTitle(t('documentTitle'));
   const { compartment } = useSelectedCompartment();
   const { selectCompartment } = useGreenhouse();
   const [params, setParams] = useSearchParams();
@@ -91,32 +103,38 @@ export function ClimateControl() {
 }
 
 function ClimateHeader({ compartment, onSelect }: { compartment: Compartment; onSelect: (id: CompartmentId) => void }) {
+  const { t } = useTranslation('climate');
   const { updatedAt } = useClimate();
   const { byId } = useSiteTwin();
+  const name = compartmentName(compartment);
   return (
     <div className="flex flex-wrap items-end gap-4">
       <div className="min-w-0 flex-[1_1_380px]">
-        <nav aria-label="Breadcrumb">
+        <nav aria-label={t('header.breadcrumb')}>
           <ol className="m-0 flex list-none items-center gap-1.5 p-0 text-caption text-text-3">
             <li>
               <Link to="/climate" className="font-medium text-brand-text underline-offset-2 hover:underline focus-ring-tight">
-                Climate
+                {t('header.climate')}
               </Link>
             </li>
             <li aria-hidden="true" className="flex">
               <ChevronRight size={12} />
             </li>
-            <li aria-current="page">Compartment {compartment.number}</li>
+            <li aria-current="page">{name}</li>
           </ol>
         </nav>
         <h1 className="mt-1 text-h1">
-          Compartment {compartment.number} · {compartment.crop} ({compartment.variety})
+          {t('header.title', { compartment: name, crop: cropName(compartment.crop), variety: compartment.variety })}
         </h1>
         <p className="mt-1 text-text-3">
-          Week {isoWeek(updatedAt)} · planted {formatMonthDay(compartment.plantedOn.month, compartment.plantedOn.day)} · {formatNumber(compartment.areaHa, 1)} ha · automatic control
+          {t('header.meta', {
+            week: isoWeek(updatedAt),
+            date: formatMonthDay(compartment.plantedOn.month, compartment.plantedOn.day),
+            area: formatNumber(compartment.areaHa, 1),
+          })}
         </p>
       </div>
-      <div role="group" aria-label="Compartment" className="inline-flex max-w-full flex-wrap rounded-md border border-border bg-surface-2 p-[3px]">
+      <div role="group" aria-label={t('header.compartmentGroup')} className="inline-flex max-w-full flex-wrap rounded-md border border-border bg-surface-2 p-[3px]">
         {COMPARTMENTS.map((c) => {
           const status = byId[c.id].status;
           const on = c.id === compartment.id;
@@ -125,7 +143,7 @@ function ClimateHeader({ compartment, onSelect }: { compartment: Compartment; on
               key={c.id}
               type="button"
               aria-pressed={on}
-              aria-label={`Compartment ${c.number}, ${c.crop}, ${STATUS_WORD[status]}`}
+              aria-label={t('header.compartmentButton', { compartment: compartmentName(c), crop: cropName(c.crop), status: statusWord(status) })}
               onClick={() => onSelect(c.id)}
               className={cn(
                 'inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-sm border-0 px-3 text-meta font-semibold transition-colors focus-ring-tight desktop:h-8',
@@ -133,7 +151,7 @@ function ClimateHeader({ compartment, onSelect }: { compartment: Compartment; on
               )}
             >
               <StatusIcon tone={statusTone(status)} size={16} />
-              C{c.number}<span className="hidden desktop:inline"> {c.crop}</span>
+              C{c.number}<span className="hidden desktop:inline"> {cropName(c.crop)}</span>
             </button>
           );
         })}
@@ -150,6 +168,7 @@ interface SetpointsSectionProps {
 }
 
 function SetpointsSection({ compartment, prefill, onPrefillUsed }: SetpointsSectionProps) {
+  const { t } = useTranslation('climate');
   const { setpoints: allSetpoints, setpointHistory, alarms, applySetpoints } = useGreenhouse();
   const { connected, updatedAt, compartments } = useClimate();
   const { byId } = useSiteTwin();
@@ -191,12 +210,16 @@ function SetpointsSection({ compartment, prefill, onPrefillUsed }: SetpointsSect
   };
 
   const confirm = () => {
-    applySetpoints(compartment.id, draft.values, draft.changes.map(describeDiff));
+    applySetpoints(
+      compartment.id,
+      draft.values,
+      draft.changes.map((c) => ({ key: c.key, from: saved[c.key], to: draft.values[c.key] })),
+    );
     // The review buttons are disabled once nothing is pending, so move focus to the section.
     focusAfterDialogRef.current = setpointsHeadingRef.current;
     setConfirmOpen(false);
     setMode('live');
-    setToast(`Setpoints applied to Compartment ${compartment.number} · ${formatClock(siteNow())}`);
+    setToast(t('setpoints.applied', { compartment: compartmentName(compartment), time: formatClock(siteNow()) }));
   };
 
   const discard = () => {
@@ -236,15 +259,15 @@ function SetpointsSection({ compartment, prefill, onPrefillUsed }: SetpointsSect
           <CardHeader
             title={
               <span ref={setpointsHeadingRef} tabIndex={-1} className="rounded-xs outline-none focus-visible:focus-ring-tight">
-                Setpoints
+                {t('setpoints.title')}
               </span>
             }
             titleId="setpoints-title"
-            subtitle="Changes preview in the twin first, then you confirm."
+            subtitle={t('setpoints.subtitle')}
           >
             {lastChange && (
               <Badge tone="neutral" icon={<Clock size={14} aria-hidden="true" />}>
-                Last change {formatClock(lastChange.at)} · {lastChange.by}
+                {t('setpoints.lastChange', { time: formatClock(lastChange.at), by: lastChange.by })}
               </Badge>
             )}
           </CardHeader>
@@ -276,7 +299,7 @@ function SetpointsSection({ compartment, prefill, onPrefillUsed }: SetpointsSect
       </div>
 
       <div className="min-w-0 desktop:col-span-7 desktop:row-start-2">
-        <ConditionsCard tiles={tiles} measuredAt={updatedAt} sensors={`Sensor boxes ${boxA} and ${boxB}`} loading={!connected} />
+        <ConditionsCard tiles={tiles} measuredAt={updatedAt} sensors={t('conditions.sensors', { a: boxA, b: boxB })} loading={!connected} />
       </div>
 
       <PendingChangesBar {...pendingProps} className="desktop:hidden" />

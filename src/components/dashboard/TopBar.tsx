@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { Check, ChevronDown, Cloud, Moon, Search, Sun, X } from 'lucide-react';
 import type { CompartmentId } from '@/types';
@@ -8,6 +9,7 @@ import { isNight } from '@/data/twin';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { useTheme } from '@/hooks/useTheme';
+import { cropName, lookup } from '@/i18n/labels';
 import { formatClock, formatNumber } from '@/lib/format';
 import { Logo } from './Logo';
 
@@ -17,19 +19,24 @@ interface TopBarProps {
   onSelectCompartment: (id: CompartmentId) => void;
 }
 
-/** "c2", "C2", "2", "compartment 2", "cucumber" → compartment id. */
+/**
+ * "c2", "C2", "2", "compartment 2", "afdeling 2", "cucumber", "komkommer" → compartment id.
+ * English words always match; crop names also match in the current language.
+ */
 function matchCompartment(query: string): CompartmentId | null {
   const q = query.trim().toLowerCase();
-  const n = /^(?:c|compartment\s*)?([1-9])$/.exec(q)?.[1];
+  const n = /^(?:c|compartment\s*|afdeling\s*)?([1-9])$/.exec(q)?.[1];
   const byNumber = n ? COMPARTMENTS.find((c) => String(c.number) === n) : undefined;
   if (byNumber) return byNumber.id;
-  const byCrop = COMPARTMENTS.filter((c) => c.crop.toLowerCase() === q);
+  const byCrop = COMPARTMENTS.filter((c) => c.crop.toLowerCase() === q || cropName(c.crop).toLowerCase() === q);
   return byCrop.length === 1 && byCrop[0] ? byCrop[0].id : null;
 }
 
 /** One site in this demo; the menu shows it as the current one. */
 function SiteSwitcher() {
+  const { t } = useTranslation('shell');
   const [open, setOpen] = useState(false);
+  const summary = t('site.summary', { region: SITE.region, area: formatNumber(SITE.areaHa, 1), count: COMPARTMENTS.length });
   const menuId = useId();
   const ref = useRef<HTMLDivElement>(null);
 
@@ -52,7 +59,7 @@ function SiteSwitcher() {
         type="button"
         aria-expanded={open}
         aria-controls={menuId}
-        aria-label={`Switch site: ${SITE.name}, ${SITE.location}`}
+        aria-label={t('site.switchLabel', { name: SITE.name, location: SITE.location })}
         onClick={() => setOpen((o) => !o)}
         className="flex h-12 min-w-0 cursor-pointer items-center gap-2 rounded-md border-0 bg-transparent px-2 text-left text-text transition-colors hover:bg-brand-weak focus-ring desktop:h-11"
       >
@@ -67,9 +74,7 @@ function SiteSwitcher() {
           </span>
           <span className="truncate text-caption font-medium text-text-3">
             <span className="desktop:hidden">{SITE.name}</span>
-            <span className="hidden desktop:inline">
-              {SITE.region} · {SITE.areaHa} ha · {COMPARTMENTS.length} compartments
-            </span>
+            <span className="hidden desktop:inline">{summary}</span>
           </span>
         </span>
         <ChevronDown size={18} aria-hidden="true" className="flex-none text-text-2" />
@@ -81,20 +86,27 @@ function SiteSwitcher() {
               <div className="font-semibold">
                 {SITE.name} · {SITE.location}
               </div>
-              <div className="text-caption text-text-3">
-                {SITE.region} · {SITE.areaHa} ha · {COMPARTMENTS.length} compartments
-              </div>
+              <div className="text-caption text-text-3">{summary}</div>
             </div>
-            <Check size={16} aria-label="Current site" className="flex-none text-brand-text" />
+            <Check size={16} aria-label={t('site.current')} className="flex-none text-brand-text" />
           </div>
-          <p className="px-3 pb-1 pt-2 text-caption text-text-3">Other sites are not part of this demo.</p>
+          <p className="px-3 pb-1 pt-2 text-caption text-text-3">{t('site.otherSites')}</p>
         </div>
       )}
     </div>
   );
 }
 
+/** "SW 18 km/h" → "ZW 18 km/h": only the compass direction is translated. */
+function windText(wind: string) {
+  const [direction = '', ...rest] = wind.split(' ');
+  return [lookup(`shell:compass.${direction}`, direction), ...rest].join(' ');
+}
+
+const ROLE_KEYS = { 'head grower': 'headGrower' } as const;
+
 export function TopBar({ time, onSelectCompartment }: TopBarProps) {
+  const { t } = useTranslation(['shell', 'common']);
   const { theme, toggleTheme } = useTheme();
   const nextTheme = theme === 'dark' ? 'light' : 'dark';
   const navigate = useNavigate();
@@ -137,7 +149,7 @@ export function TopBar({ time, onSelectCompartment }: TopBarProps) {
   const searchField = (
     <form role="search" onSubmit={submit} className="w-full">
       <label htmlFor="global-search" className="sr-only">
-        Search compartments, sensors, alarms
+        {t('topBar.search')}
       </label>
       <div className="flex h-11 items-center gap-2 rounded-md border border-border-strong bg-surface px-3 text-text focus-within-field desktop:h-10">
         <Search size={16} aria-hidden="true" className="flex-none text-text-3" />
@@ -148,7 +160,7 @@ export function TopBar({ time, onSelectCompartment }: TopBarProps) {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => e.key === 'Escape' && setSearchOpen(false)}
-          placeholder="Search compartments, sensors, alarms"
+          placeholder={t('topBar.search')}
           className="min-w-0 flex-1 border-0 bg-transparent text-body outline-none placeholder:text-text-3"
         />
         <kbd className="hidden h-5 flex-none items-center rounded-xs border border-border-strong bg-surface-2 px-1.5 font-sans text-[11px] font-semibold text-text-3 desktop:inline-flex">
@@ -174,7 +186,7 @@ export function TopBar({ time, onSelectCompartment }: TopBarProps) {
           size="touch"
           iconOnly
           className="ml-auto desktop:hidden"
-          aria-label="Search"
+          aria-label={t('topBar.searchToggle')}
           aria-expanded={searchOpen}
           onClick={() => {
             setSearchOpen((o) => !o);
@@ -186,21 +198,21 @@ export function TopBar({ time, onSelectCompartment }: TopBarProps) {
 
         <span className="hidden h-8 flex-none items-center gap-1 whitespace-nowrap rounded-sm border border-border bg-surface-2 px-2.5 text-caption font-semibold text-text-2 sm:inline-flex desktop:ml-auto desktop:h-7">
           {night ? <Moon size={14} aria-hidden="true" /> : <Sun size={14} aria-hidden="true" />}
-          <span className="tabular">{clock}</span> · {night ? 'Night' : 'Day'}
+          <span className="tabular">{clock}</span> · {night ? t('common:night') : t('common:day')}
           <span className="hidden wide:inline">
             {' '}
-            · {night ? `Sunrise ${SUN.riseText}` : `Sunset ${SUN.setText}`}
+            · {night ? t('topBar.sunrise', { time: SUN.riseText }) : t('topBar.sunset', { time: SUN.setText })}
           </span>
         </span>
 
-        <div className="hidden items-center gap-2 sm:flex desktop:gap-2.5" role="group" aria-label="Outside conditions">
+        <div className="hidden items-center gap-2 sm:flex desktop:gap-2.5" role="group" aria-label={t('topBar.outsideConditions')}>
           <Cloud size={22} aria-hidden="true" className="flex-none text-text-3" />
           <div>
             <div className="whitespace-nowrap font-semibold tabular">
-              {formatNumber(WEATHER.temperature, 1)} °C <span className="hidden font-normal text-text-3 desktop:inline">outside</span>
+              {formatNumber(WEATHER.temperature, 1)} °C <span className="hidden font-normal text-text-3 desktop:inline">{t('topBar.outside')}</span>
             </div>
             <div className="hidden whitespace-nowrap text-caption text-text-3 desktop:block">
-              {WEATHER.summary} · {WEATHER.wind}
+              {t(`common:weather.${WEATHER.summary}`)} · {windText(WEATHER.wind)}
             </div>
           </div>
         </div>
@@ -211,14 +223,14 @@ export function TopBar({ time, onSelectCompartment }: TopBarProps) {
           size="md"
           iconOnly
           onClick={toggleTheme}
-          aria-label={`Switch to ${nextTheme} theme`}
+          aria-label={nextTheme === 'dark' ? t('topBar.themeToDark') : t('topBar.themeToLight')}
           className="text-text-2"
         >
           {theme === 'dark' ? <Sun size={20} aria-hidden="true" /> : <Moon size={20} aria-hidden="true" />}
         </Button>
         <button
           type="button"
-          aria-label={`Account menu: ${CURRENT_USER.name}, ${CURRENT_USER.role}`}
+          aria-label={t('topBar.account', { name: CURRENT_USER.name, role: t(`roles.${ROLE_KEYS[CURRENT_USER.role]}`) })}
           className="h-11 w-11 flex-none cursor-pointer rounded-full border-0 bg-brand-weak text-body font-bold text-brand-text focus-ring desktop:h-10 desktop:w-10"
         >
           {CURRENT_USER.initials}

@@ -42,7 +42,10 @@ export type SetpointKey = keyof Setpoints;
 export interface SetpointChange {
   id: string;
   compartmentId: CompartmentId;
-  summary: string;
+  /** Which setpoint changed, and its old and new value. Text is built at render time. */
+  key: SetpointKey;
+  from: number;
+  to: number;
   at: number;
   by: string;
 }

@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/cn';
 import { Button } from './Button';
 
@@ -29,6 +30,7 @@ const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), selec
  * and makes the rest of the app inert while open.
  */
 export function Dialog({ open, onClose, title, description, icon, children, footer, initialFocusRef, finalFocusRef, widthClassName = 'w-[560px]' }: DialogProps) {
+  const { t } = useTranslation('shell');
   const titleId = useId();
   const descId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
@@ -114,7 +116,7 @@ export function Dialog({ open, onClose, title, description, icon, children, foot
               </p>
             )}
           </div>
-          <Button variant="ghost" iconOnly aria-label="Close" onClick={onClose} className="-mr-2 -mt-2">
+          <Button variant="ghost" iconOnly aria-label={t('ui.close')} onClick={onClose} className="-mr-2 -mt-2">
             <X size={20} aria-hidden="true" />
           </Button>
         </div>

@@ -1,8 +1,10 @@
+import { useTranslation } from 'react-i18next';
 import type { ConditionTile } from '@/data/conditions';
 import { Card, CardHeader } from '@/components/ui/Card';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { StatusIcon } from '@/components/ui/StatusIcon';
-import { TONE_LABEL, statusTone } from '@/components/ui/tone';
+import { statusTone } from '@/components/ui/tone';
+import { statusWord } from '@/i18n/labels';
 import { formatTime } from '@/lib/format';
 import { cn } from '@/lib/cn';
 
@@ -13,6 +15,7 @@ const TILE_TONE = {
 } as const;
 
 function Tile({ tile }: { tile: ConditionTile }) {
+  const { t } = useTranslation('climate');
   const tone = tile.status ? statusTone(tile.status) : null;
   return (
     <div className={cn('flex min-w-0 flex-col gap-1 rounded-md border px-3.5 py-3', TILE_TONE[tile.status ?? 'normal'])}>
@@ -20,10 +23,10 @@ function Tile({ tile }: { tile: ConditionTile }) {
       <dd className="flex items-baseline gap-1">
         <span className="text-stat font-semibold tracking-[-0.01em] tabular">{tile.value}</span>
         <span className="text-meta font-medium text-text-3">{tile.unit}</span>
-        {tone && (
+        {tone && tile.status && (
           <span className="ml-auto self-center">
             <StatusIcon tone={tone} size={16} />
-            <span className="sr-only">, status {TONE_LABEL[tone].toLowerCase()}</span>
+            <span className="sr-only">{t('conditions.status', { status: statusWord(tile.status).toLowerCase() })}</span>
           </span>
         )}
       </dd>
@@ -41,11 +44,12 @@ interface ConditionsCardProps {
 
 /** Live measurements around the setpoints: 4 columns on desktop, 3 on tablet, 2 on phones. */
 export function ConditionsCard({ tiles, measuredAt, sensors, loading }: ConditionsCardProps) {
+  const { t } = useTranslation('climate');
   return (
     <Card aria-labelledby="conditions-title">
-      <CardHeader title="Current conditions" titleId="conditions-title">
+      <CardHeader title={t('conditions.title')} titleId="conditions-title">
         <span className="ml-auto text-caption text-text-3">
-          {loading ? 'Connecting…' : `${sensors} · ${formatTime(measuredAt)}`}
+          {loading ? t('conditions.connecting') : `${sensors} · ${formatTime(measuredAt)}`}
         </span>
       </CardHeader>
       {loading ? (

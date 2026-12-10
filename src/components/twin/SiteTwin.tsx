@@ -1,9 +1,11 @@
 import { useMemo, useState, type CSSProperties } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Box, Grid2x2, LocateFixed, Moon, Sun, ZoomIn, ZoomOut } from 'lucide-react';
 import type { CompartmentId, Status } from '@/types';
 import type { CompartmentSummary, TwinMarker } from '@/hooks/useSiteTwin';
 import type { TwinView } from '@/hooks/useTwinView';
-import { HIT_CLIP, HIT_SIZE, SITE_EQUIPMENT, STATUS_WORD, TWIN_PLACEMENT, type AssistantSuggestion, type TipPlacement } from '@/data/twin';
+import { HIT_CLIP, HIT_SIZE, SITE_EQUIPMENT, TWIN_PLACEMENT, equipmentLabel, type AssistantSuggestion, type TipPlacement } from '@/data/twin';
+import { cropName, severityWord, statusWord } from '@/i18n/labels';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { segItem, segSizes, segTrack } from '@/components/ui/segmented-styles';
 import { StatusIcon } from '@/components/ui/StatusIcon';
@@ -22,12 +24,13 @@ import { SITE_NIGHT } from './scenes/siteNight';
 
 type Layer = 'plants' | 'screens' | 'heat' | 'co2' | 'sensors';
 
-const LAYERS: ReadonlyArray<{ key: Layer; label: string; swatch: string }> = [
-  { key: 'plants', label: 'Plants', swatch: 'var(--sc-leaf-f)' },
-  { key: 'screens', label: 'Screens', swatch: 'var(--sc-screen)' },
-  { key: 'heat', label: 'Heating', swatch: 'var(--sc-pipe)' },
-  { key: 'co2', label: 'CO₂', swatch: 'var(--sc-co2)' },
-  { key: 'sensors', label: 'Sensors', swatch: 'var(--sc-sensor)' },
+/** Labels: `twin:site.layers.<key>`. */
+const LAYERS: ReadonlyArray<{ key: Layer; swatch: string }> = [
+  { key: 'plants', swatch: 'var(--sc-leaf-f)' },
+  { key: 'screens', swatch: 'var(--sc-screen)' },
+  { key: 'heat', swatch: 'var(--sc-pipe)' },
+  { key: 'co2', swatch: 'var(--sc-co2)' },
+  { key: 'sensors', swatch: 'var(--sc-sensor)' },
 ];
 
 const GLOW: Record<Status, string> = { normal: 'ok', warning: 'warn', alarm: 'alarm' };
@@ -54,6 +57,7 @@ interface SiteTwinProps {
  * smaller screens put a compartment switcher in the card header instead.
  */
 export function SiteTwin({ summaries, markers, selectedId, onSelect, suggestion, view, onViewChange, time, night }: SiteTwinProps) {
+  const { t } = useTranslation('twin');
   const [hover, setHover] = useState<CompartmentId | null>(null);
   const [focus, setFocus] = useState<CompartmentId | null>(null);
   const [zoom, setZoom] = useState(1);
@@ -98,11 +102,11 @@ export function SiteTwin({ summaries, markers, selectedId, onSelect, suggestion,
 
         {Object.values(SITE_EQUIPMENT).map((e) => (
           <span
-            key={e.label}
+            key={e.key}
             className="pointer-events-none absolute -mt-1.5 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-sm border border-border bg-[var(--glass-bg)] px-2 py-0.5 text-[11px] font-semibold leading-4 text-text-2"
             style={{ left: `${e.at[0]}%`, top: `${e.at[1]}%` }}
           >
-            {e.label} · {e.value}
+            {equipmentLabel(e.key)} · {e.value}
           </span>
         ))}
 
@@ -148,9 +152,9 @@ export function SiteTwin({ summaries, markers, selectedId, onSelect, suggestion,
               )}
             >
               <StatusIcon tone={tone} size={14} />
-              C{s.compartment.number} · {s.compartment.crop}
+              C{s.compartment.number} · {cropName(s.compartment.crop)}
               <span className="opacity-45">·</span>
-              <span className={cn('font-semibold', sel ? 'text-inherit' : TONE_TEXT[tone])}>{STATUS_WORD[s.status]}</span>
+              <span className={cn('font-semibold', sel ? 'text-inherit' : TONE_TEXT[tone])}>{statusWord(s.status)}</span>
             </span>
           );
         })}
@@ -163,7 +167,12 @@ export function SiteTwin({ summaries, markers, selectedId, onSelect, suggestion,
             y={m.y}
             title={m.title}
             detail={m.detail}
-            label={`${m.alarm.severity === 'alarm' ? 'Alarm' : 'Warning'} in Compartment ${m.compartmentId.slice(1)}: ${m.title}, ${m.detail}. Select compartment`}
+            label={t('aria.marker', {
+              severity: severityWord(m.alarm.severity === 'alarm' ? 'alarm' : 'warning'),
+              number: m.compartmentId.slice(1),
+              title: m.title,
+              detail: m.detail,
+            })}
             onClick={() => pick(m.compartmentId)}
           />
         ))}
@@ -182,11 +191,11 @@ export function SiteTwin({ summaries, markers, selectedId, onSelect, suggestion,
       <div className="flex flex-wrap items-center gap-3 border-b border-border px-5 py-4 desktop:hidden">
         <div className="min-w-0 flex-[1_1_200px]">
           <h2 id="twin-title" className="text-h3">
-            Digital twin · Site A
+            {t('site.title')}
           </h2>
-          <p className="text-caption text-text-3">2D plan is the default on tablet. Switch to 3D at any time.</p>
+          <p className="text-caption text-text-3">{t('site.subtitle')}</p>
         </div>
-        <div role="group" aria-label="Select compartment" className={segTrack}>
+        <div role="group" aria-label={t('site.selectCompartment')} className={segTrack}>
           {summaries.map((s) => (
             <button
               key={s.compartment.id}
@@ -212,19 +221,19 @@ export function SiteTwin({ summaries, markers, selectedId, onSelect, suggestion,
 
         <div className={cn('flex flex-wrap items-center gap-2', is3d ? 'absolute left-4 right-4 top-4 z-[4]' : 'order-first')}>
           <SegmentedControl<TwinView>
-            label="View mode"
+            label={t('site.viewMode')}
             value={view}
             onChange={(v) => {
               setHover(null);
               onViewChange(v);
             }}
             options={[
-              { value: '3d', label: '3D twin', icon: <Box size={16} aria-hidden="true" /> },
-              { value: '2d', label: '2D plan', icon: <Grid2x2 size={16} aria-hidden="true" /> },
+              { value: '3d', label: t('site.view3d'), icon: <Box size={16} aria-hidden="true" /> },
+              { value: '2d', label: t('site.view2d'), icon: <Grid2x2 size={16} aria-hidden="true" /> },
             ]}
           />
           {view === '3d' && (
-            <div role="group" aria-label="Scene layers" className="twin-glass hidden flex-wrap gap-0.5 p-[3px] sm:flex">
+            <div role="group" aria-label={t('site.layersLabel')} className="twin-glass hidden flex-wrap gap-0.5 p-[3px] sm:flex">
               {LAYERS.map((l) => (
                 <button
                   key={l.key}
@@ -234,14 +243,14 @@ export function SiteTwin({ summaries, markers, selectedId, onSelect, suggestion,
                   className="inline-flex h-[30px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md border border-transparent bg-transparent px-2.5 text-caption font-semibold text-text-3 transition-colors hover:text-text focus-ring-tight aria-pressed:bg-surface aria-pressed:text-text"
                 >
                   <span className="h-2.5 w-2.5 flex-none rounded-[2px] border border-border-strong" style={{ background: l.swatch }} />
-                  {l.label}
+                  {t(`site.layers.${l.key}`)}
                 </button>
               ))}
             </div>
           )}
           <span className="ml-auto inline-flex h-7 items-center gap-1 whitespace-nowrap rounded-sm border border-border bg-[var(--glass-bg)] px-2 text-caption font-semibold text-text-2">
             {night ? <Moon size={14} aria-hidden="true" /> : <Sun size={14} aria-hidden="true" />}
-            {night ? 'Night' : 'Day'}
+            {night ? t('night', { ns: 'common' }) : t('day', { ns: 'common' })}
             <span className="hidden sm:inline">
               {' '}
               · <span className="tabular">{clock}</span>
@@ -249,48 +258,48 @@ export function SiteTwin({ summaries, markers, selectedId, onSelect, suggestion,
           </span>
         </div>
 
-        <div className={cn('twin-glass px-3 py-2', is3d ? 'absolute bottom-4 left-4 z-[4] max-w-[calc(100%-32px)] tablet:max-w-[64%]' : 'self-start')}>
+        <div className={cn('twin-glass px-3 py-2', is3d ? 'absolute bottom-4 left-4 z-[4] max-w-[calc(100%-32px)] tablet:max-w-[calc(100%-176px)]' : 'self-start')}>
           <div className="flex flex-wrap gap-x-3.5 gap-y-1.5 text-[11px] font-medium leading-4 text-text-2">
-            {(['ok', 'warning', 'alarm'] as const).map((t) => (
-              <span key={t} className="inline-flex items-center gap-1.5">
-                <StatusIcon tone={t} size={14} />
-                {t === 'ok' ? 'Normal' : t === 'warning' ? 'Warning' : 'Alarm'}
+            {(['ok', 'warning', 'alarm'] as const).map((tone) => (
+              <span key={tone} className="inline-flex items-center gap-1.5">
+                <StatusIcon tone={tone} size={14} />
+                {statusWord(tone === 'ok' ? 'normal' : tone)}
               </span>
             ))}
             <span className="inline-flex items-center gap-1.5">
               <span className="h-2.5 w-2.5 rounded-full bg-alarm-solid shadow-[0_0_0_3px_var(--alarm-bg)]" />
-              Alarm location
+              {t('site.legend.alarmLocation')}
             </span>
             {is3d && (
               <>
                 <span className="inline-flex items-center gap-1.5">
                   <span className="h-[3px] w-3.5 rounded-[2px] bg-[var(--sc-pipe)]" />
-                  Heating
+                  {t('site.legend.heating')}
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <span className="w-3.5 border-t-2 border-dashed border-[var(--sc-co2)]" />
-                  CO₂
+                  {t('site.legend.co2')}
                 </span>
               </>
             )}
             {night && view === '3d' && (
               <span className="inline-flex items-center gap-1.5">
                 <span className="h-[3px] w-3.5 rounded-[2px] bg-[var(--sc-led)] shadow-[0_0_6px_var(--sc-led)]" />
-                Grow light
+                {t('site.legend.growLight')}
               </span>
             )}
           </div>
         </div>
 
         {view === '3d' && (
-          <div role="group" aria-label="Camera" className="twin-glass absolute bottom-4 right-4 z-[4] hidden gap-0.5 p-[3px] sm:flex">
+          <div role="group" aria-label={t('site.camera.label')} className="twin-glass absolute bottom-4 right-4 z-[4] hidden gap-0.5 p-[3px] sm:flex">
             {[
-              { label: 'Zoom out', icon: ZoomOut, run: () => setZoom((z) => Math.max(ZOOM.min, Math.round((z - ZOOM.step) * 10) / 10)) },
-              { label: 'Zoom in', icon: ZoomIn, run: () => setZoom((z) => Math.min(ZOOM.max, Math.round((z + ZOOM.step) * 10) / 10)) },
-              { label: 'Reset view', icon: LocateFixed, run: () => setZoom(1) },
-            ].map(({ label, icon: Icon, run }) => (
+              { key: 'zoomOut', label: t('site.camera.zoomOut'), icon: ZoomOut, run: () => setZoom((z) => Math.max(ZOOM.min, Math.round((z - ZOOM.step) * 10) / 10)) },
+              { key: 'zoomIn', label: t('site.camera.zoomIn'), icon: ZoomIn, run: () => setZoom((z) => Math.min(ZOOM.max, Math.round((z + ZOOM.step) * 10) / 10)) },
+              { key: 'reset', label: t('site.camera.reset'), icon: LocateFixed, run: () => setZoom(1) },
+            ].map(({ key, label, icon: Icon, run }) => (
               <button
-                key={label}
+                key={key}
                 type="button"
                 aria-label={label}
                 onClick={run}
@@ -307,9 +316,9 @@ export function SiteTwin({ summaries, markers, selectedId, onSelect, suggestion,
       <div className="hidden min-w-0 flex-col gap-3 border-l border-border p-4 desktop:flex">
         <div className="flex items-baseline justify-between gap-2 px-1">
           <h2 className="text-h3" id="twin-list-title">
-            Compartments
+            {t('site.listTitle')}
           </h2>
-          <span className="text-caption text-text-3">Click the twin or a row</span>
+          <span className="text-caption text-text-3">{t('site.listHint')}</span>
         </div>
         <CompartmentList summaries={summaries} selectedId={selectedId} onSelect={pick} onHover={setHover} />
         <div className="mt-auto">

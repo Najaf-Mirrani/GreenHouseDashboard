@@ -1,11 +1,13 @@
 import { forwardRef, useEffect, useRef, type ReactNode, type RefObject } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Check, MapPin } from 'lucide-react';
 import type { Alarm, CompartmentId } from '@/types';
 import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { alarmText } from '@/i18n/labels';
 import { cn } from '@/lib/cn';
 import { AlarmStatusBadge, SeverityBadge } from './AlarmBadges';
-import { alarmText } from './alarm-text';
+import { alarmRowText } from './alarm-text';
 
 interface AlarmTableProps {
   alarms: Alarm[];
@@ -35,7 +37,7 @@ const LocateButton = forwardRef<HTMLButtonElement, { alarm: Alarm; selected: boo
     >
       <span className="inline-flex items-center gap-1.5 group-hover/loc:underline">
         <MapPin size={14} aria-hidden="true" className="flex-none text-text-3" />
-        {alarm.title}
+        {alarmText(alarm).title}
       </span>
     </button>
   );
@@ -43,6 +45,7 @@ const LocateButton = forwardRef<HTMLButtonElement, { alarm: Alarm; selected: boo
 
 /** Acknowledge for active alarms. Focus moves to the alarm title when the button goes away. */
 function AckButton({ alarm, onAcknowledge, focusAfter }: { alarm: Alarm; onAcknowledge: (id: string) => void; focusAfter: RefObject<HTMLButtonElement | null> }) {
+  const { t } = useTranslation('alarms');
   const ackRequested = useRef(false);
   useEffect(() => {
     if (alarm.status !== 'active' && ackRequested.current) {
@@ -56,39 +59,39 @@ function AckButton({ alarm, onAcknowledge, focusAfter }: { alarm: Alarm; onAckno
     <Button
       variant="secondary"
       size="sm"
-      aria-label={`Acknowledge ${alarm.id}: ${alarm.title}`}
+      aria-label={t('table.acknowledgeLabel', { id: alarm.id, title: alarmText(alarm).title })}
       onClick={() => {
         ackRequested.current = true;
         onAcknowledge(alarm.id);
       }}
     >
       <Check size={16} aria-hidden="true" />
-      Acknowledge
+      {t('table.acknowledge')}
     </Button>
   );
 }
 
 function TableRow({ alarm: a, now, compartmentLabel, onAcknowledge, selected, onSelect }: Omit<AlarmTableProps, 'alarms' | 'selectedId'> & { alarm: Alarm; selected: boolean }) {
-  const t = alarmText(a, now);
+  const text = alarmRowText(a, now);
   const titleRef = useRef<HTMLButtonElement>(null);
   const bg = selected ? 'bg-brand-weak' : 'group-hover:bg-surface-2';
   return (
     <tr id={`alarm-${a.id}`} className="group">
       <td className={cn(td, bg)}>
-        <SeverityBadge severity={a.severity} />
+        <SeverityBadge severity={a.severity} compact />
       </td>
       <td className={cn(td, bg)}>
         <LocateButton ref={titleRef} alarm={a} selected={selected} onSelect={onSelect} />
         <div className="text-meta text-text-3">
-          {a.id} · {t.detail}
+          {a.id} · {text.detail}
         </div>
         <div className="mt-0.5 text-meta text-text-2">
-          {compartmentLabel(a.compartmentId)} · {t.started} · {t.duration}
+          {compartmentLabel(a.compartmentId)} · {text.started} · {text.duration}
         </div>
       </td>
       <td className={cn(td, bg)}>
         <AlarmStatusBadge status={a.status} />
-        {t.byline && <div className="mt-1 text-meta text-text-3">{t.byline}</div>}
+        {text.byline && <div className="mt-1 text-meta text-text-3">{text.byline}</div>}
       </td>
       <td className={cn(td, bg, 'pl-2 text-right')}>
         <AckButton alarm={a} onAcknowledge={onAcknowledge} focusAfter={titleRef} />
@@ -99,22 +102,23 @@ function TableRow({ alarm: a, now, compartmentLabel, onAcknowledge, selected, on
 
 /** Alarm log: severity, alarm (select to locate), status, actions. Phones use `AlarmCardList`. */
 export function AlarmTable({ alarms, selectedId, ...rest }: AlarmTableProps) {
+  const { t } = useTranslation('alarms');
   return (
     <table className="w-full table-fixed border-separate border-spacing-0">
-      <caption className="sr-only">Alarms, newest first. Select an alarm title to show its location.</caption>
+      <caption className="sr-only">{t('table.caption')}</caption>
       <thead>
         <tr>
           <th scope="col" className={cn(th, 'w-[15%]')}>
-            Severity
+            {t('table.severity')}
           </th>
           <th scope="col" className={cn(th, 'w-[43%]')}>
-            Alarm
+            {t('table.alarm')}
           </th>
           <th scope="col" className={cn(th, 'w-[20%]')}>
-            Status
+            {t('table.status')}
           </th>
           <th scope="col" className={cn(th, 'w-[22%] text-right')}>
-            <span className="sr-only">Actions</span>
+            <span className="sr-only">{t('table.actions')}</span>
           </th>
         </tr>
       </thead>
@@ -128,7 +132,7 @@ export function AlarmTable({ alarms, selectedId, ...rest }: AlarmTableProps) {
 }
 
 function CardItem({ alarm: a, now, compartmentLabel, onAcknowledge, selected, onSelect }: Omit<AlarmTableProps, 'alarms' | 'selectedId'> & { alarm: Alarm; selected: boolean }) {
-  const t = alarmText(a, now);
+  const text = alarmRowText(a, now);
   const titleRef = useRef<HTMLButtonElement>(null);
   return (
     <li className={cn('flex flex-col gap-2 border-b border-border p-4 last:border-b-0', selected && 'bg-brand-weak')}>
@@ -139,12 +143,12 @@ function CardItem({ alarm: a, now, compartmentLabel, onAcknowledge, selected, on
       <div>
         <LocateButton ref={titleRef} alarm={a} selected={selected} onSelect={onSelect} />
         <p className="m-0 text-meta text-text-3">
-          {a.id} · {t.detail}
+          {a.id} · {text.detail}
         </p>
         <p className="m-0 mt-0.5 text-meta text-text-2">
-          {compartmentLabel(a.compartmentId)} · {t.started} · {t.duration}
+          {compartmentLabel(a.compartmentId)} · {text.started} · {text.duration}
         </p>
-        {t.byline && <p className="m-0 mt-0.5 text-meta text-text-3">{t.byline}</p>}
+        {text.byline && <p className="m-0 mt-0.5 text-meta text-text-3">{text.byline}</p>}
       </div>
       {a.status === 'active' && (
         <div>
@@ -157,8 +161,9 @@ function CardItem({ alarm: a, now, compartmentLabel, onAcknowledge, selected, on
 
 /** Phone layout: one card per alarm. */
 export function AlarmCardList({ alarms, selectedId, ...rest }: AlarmTableProps) {
+  const { t } = useTranslation('alarms');
   return (
-    <ul className="m-0 list-none p-0" aria-label="Alarms, newest first">
+    <ul className="m-0 list-none p-0" aria-label={t('table.listLabel')}>
       {alarms.map((a) => (
         <CardItem key={a.id} alarm={a} selected={a.id === selectedId} {...rest} />
       ))}
@@ -172,16 +177,17 @@ function SkeletonCell({ children, className }: { children: ReactNode; className?
 
 /** Same columns as the table, with shimmer placeholders (design: AlarmsLoading). */
 export function AlarmTableSkeleton({ rows = 6 }: { rows?: number }) {
+  const { t } = useTranslation('alarms');
   return (
     <table className="w-full table-fixed border-separate border-spacing-0" aria-busy="true">
-      <caption className="sr-only">Loading alarms</caption>
+      <caption className="sr-only">{t('table.loadingCaption')}</caption>
       <thead>
         <tr>
-          <th scope="col" className={cn(th, 'w-[15%]')}>Severity</th>
-          <th scope="col" className={cn(th, 'w-[43%]')}>Alarm</th>
-          <th scope="col" className={cn(th, 'w-[20%]')}>Status</th>
+          <th scope="col" className={cn(th, 'w-[15%]')}>{t('table.severity')}</th>
+          <th scope="col" className={cn(th, 'w-[43%]')}>{t('table.alarm')}</th>
+          <th scope="col" className={cn(th, 'w-[20%]')}>{t('table.status')}</th>
           <th scope="col" className={cn(th, 'w-[22%]')}>
-            <span className="sr-only">Actions</span>
+            <span className="sr-only">{t('table.actions')}</span>
           </th>
         </tr>
       </thead>

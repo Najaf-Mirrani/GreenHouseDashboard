@@ -1,11 +1,15 @@
-import type { InputHTMLAttributes } from 'react';
+import type { ChangeEvent, InputHTMLAttributes, KeyboardEvent } from 'react';
 import { Minus, Plus } from 'lucide-react';
 import { cn } from '@/lib/cn';
+import { decimalSeparator, formatNumber } from '@/lib/format';
 
 interface NumberStepperProps
   extends Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange' | 'size' | 'type'> {
   id: string;
-  /** Text in the field. Kept as a string so the user can type freely ("2", "21.", …). */
+  /**
+   * Text in the field. Kept as a string so the user can type freely ("2", "21.", …).
+   * `onValueChange` always reports a "." decimal point, also when a Dutch user types "21,5".
+   */
   value: string;
   onValueChange: (text: string) => void;
   onDecrement: () => void;
@@ -14,6 +18,17 @@ interface NumberStepperProps
   incrementLabel: string;
   unit?: string;
   invalid?: boolean;
+}
+
+/** "21.5" with the decimal places it was typed with, e.g. "21.50" → 2. */
+const COMPLETE_NUMBER = /^\d+(?:\.(\d+))?$/;
+
+/** Text shown in a decimal-comma field: complete numbers via formatNumber, partial input as typed. */
+function toDisplay(text: string): string {
+  const canonical = text.replace(',', '.');
+  const match = COMPLETE_NUMBER.exec(canonical);
+  if (match) return formatNumber(Number(canonical), match[1]?.length ?? 0);
+  return canonical.replace('.', decimalSeparator());
 }
 
 const stepButton =
@@ -32,8 +47,38 @@ export function NumberStepper({
   invalid,
   disabled,
   className,
+  min,
+  max,
   ...rest
 }: NumberStepperProps) {
+  // English keeps the native number input. With a decimal comma a number input would reject
+  // "21,5", so the field becomes a text spinbutton that accepts both "," and ".".
+  const comma = decimalSeparator() === ',';
+  const numeric = Number(value.replace(',', '.'));
+  const fieldProps = comma
+    ? {
+        type: 'text',
+        role: 'spinbutton',
+        value: toDisplay(value),
+        'aria-valuenow': value.trim() !== '' && Number.isFinite(numeric) ? numeric : undefined,
+        'aria-valuemin': min === undefined ? undefined : Number(min),
+        'aria-valuemax': max === undefined ? undefined : Number(max),
+        onChange: (e: ChangeEvent<HTMLInputElement>) => onValueChange(e.target.value.replace(',', '.')),
+        onKeyDown: (e: KeyboardEvent<HTMLInputElement>) => {
+          if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+          e.preventDefault();
+          if (e.key === 'ArrowUp') onIncrement();
+          else onDecrement();
+        },
+      }
+    : {
+        type: 'number',
+        value,
+        min,
+        max,
+        onChange: (e: ChangeEvent<HTMLInputElement>) => onValueChange(e.target.value),
+      };
+
   return (
     <div
       className={cn(
@@ -48,12 +93,10 @@ export function NumberStepper({
       <div className="flex min-w-0 flex-1 items-center gap-1.5 border-x border-border px-2.5">
         <input
           id={id}
-          type="number"
           inputMode="decimal"
-          value={value}
           disabled={disabled}
           aria-invalid={invalid || undefined}
-          onChange={(e) => onValueChange(e.target.value)}
+          {...fieldProps}
           className="w-full min-w-0 border-0 bg-transparent text-right text-body-lg font-semibold text-text outline-none tabular"
           {...rest}
         />

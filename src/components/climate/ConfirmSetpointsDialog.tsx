@@ -1,5 +1,8 @@
 import { useRef, type ReactNode, type RefObject } from 'react';
 import { Check, Info, SlidersHorizontal } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { intlLocale } from '@/i18n';
+import { compartmentName } from '@/i18n/labels';
 import type { SetpointDiff } from '@/data/setpoints';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
@@ -20,9 +23,9 @@ interface ConfirmSetpointsDialogProps {
   finalFocusRef?: RefObject<HTMLElement | null>;
 }
 
+/** "1, 3 and 4" / "1, 3 en 4" */
 function listNumbers(numbers: number[]): string {
-  if (numbers.length <= 1) return numbers.join('');
-  return `${numbers.slice(0, -1).join(', ')} and ${numbers[numbers.length - 1]}`;
+  return new Intl.ListFormat(intlLocale(), { type: 'conjunction' }).format(numbers.map(String));
 }
 
 /** Review step before setpoints are sent to the climate computer. */
@@ -37,7 +40,9 @@ export function ConfirmSetpointsDialog({
   prediction,
   finalFocusRef,
 }: ConfirmSetpointsDialogProps) {
+  const { t } = useTranslation('climate');
   const applyRef = useRef<HTMLButtonElement>(null);
+  const compartment = compartmentName({ number: compartmentNumber });
   return (
     <Dialog
       open={open}
@@ -50,32 +55,32 @@ export function ConfirmSetpointsDialog({
           <SlidersHorizontal size={20} aria-hidden="true" />
         </span>
       }
-      title={`Apply new setpoints to Compartment ${compartmentNumber}?`}
-      description={`The climate computer starts using these values at ${formatClock(effectiveAt)}. Temperature changes ramp over 30 minutes.`}
+      title={t('confirm.title', { compartment })}
+      description={t('confirm.description', { time: formatClock(effectiveAt) })}
       footer={
         <>
           <Button variant="secondary" onClick={onCancel}>
-            Cancel
+            {t('confirm.cancel')}
           </Button>
           <Button ref={applyRef} variant="primary" onClick={onConfirm}>
             <Check size={16} aria-hidden="true" />
-            Apply to Compartment {compartmentNumber}
+            {t('confirm.apply', { compartment })}
           </Button>
         </>
       }
     >
       <table className="w-full border-collapse">
-        <caption className="sr-only">Setpoint changes</caption>
+        <caption className="sr-only">{t('confirm.caption')}</caption>
         <thead>
           <tr className="text-caption font-semibold text-text-3">
             <th scope="col" className="w-[46%] py-2 text-left font-semibold">
-              Setting
+              {t('confirm.setting')}
             </th>
             <th scope="col" className="w-[27%] py-2 text-right font-semibold">
-              Current
+              {t('confirm.current')}
             </th>
             <th scope="col" className="w-[27%] py-2 text-right font-semibold">
-              New
+              {t('confirm.new')}
             </th>
           </tr>
         </thead>
@@ -93,15 +98,17 @@ export function ConfirmSetpointsDialog({
       </table>
       {prediction && (
         <>
-          <h3 className="mt-4 text-caption font-semibold uppercase tracking-[0.05em] text-text-3">Predicted effect · digital twin model</h3>
+          <h3 className="mt-4 text-caption font-semibold uppercase tracking-[0.05em] text-text-3">{t('confirm.predicted')}</h3>
           <div className="mt-2">{prediction}</div>
         </>
       )}
       <p className="mt-3 flex items-center gap-1.5 text-meta text-text-3">
         <Info size={14} aria-hidden="true" className="flex-none" />
         {prediction
-          ? `Only Compartment ${compartmentNumber} changes. Predictions are estimates; you can revert at any time.`
-          : `Only Compartment ${compartmentNumber} changes.${otherCompartments.length ? ` Compartments ${listNumbers(otherCompartments)} keep their setpoints.` : ''}`}
+          ? t('confirm.notePrediction', { compartment })
+          : otherCompartments.length
+            ? t('confirm.noteOthers', { compartment, list: listNumbers(otherCompartments) })
+            : t('confirm.noteOnly', { compartment })}
       </p>
     </Dialog>
   );

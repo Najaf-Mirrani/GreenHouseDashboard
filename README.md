@@ -79,6 +79,24 @@ Selecting an alarm in the log moves a marker to where it is on a small 3D site m
 - **Page height:** the page no longer scrolls past its content (a hidden chart table was adding extra height).
 - **Confirm dialog:** 600 px wide, with the predicted effect in a 2×2 grid so values don't wrap.
 - **Top bar:** the search box shrinks before the site name is cut off.
+- **English and Dutch:** a language switch in the top bar translates the whole app, including the twin and the alarm data.
+
+## Languages: English and Dutch
+
+The whole app can be switched between English and Dutch from the **EN / NL** button in the top bar: navigation, every page, the 3D and 2D twin labels and tooltips, the climate assistant, validation messages, alarm titles and sensor locations, screen-reader text and document titles.
+
+| Overview in Dutch | Climate Control in Dutch |
+| --- | --- |
+| ![Overview in Dutch](docs/screenshots/overview-nl.png) | ![Climate Control in Dutch](docs/screenshots/climate-nl.png) |
+
+- **Choice:** the saved choice is used first, then the browser language, then English. `<html lang>` follows the language, and browser auto-translate is turned off so it can't rewrite the React-managed text.
+- **Formatting:** numbers, dates, times and durations go through `lib/format.ts`, which follows the language. In Dutch that means a decimal comma ("21,5 °C"), "Vandaag 14:20", "do 10 dec" and "1 u 05 min". Number fields accept "21,5" when typed.
+- **Data stays language-neutral:** crop names, metric keys and alarm ids are identifiers, translated only for display. Alarm text is looked up by alarm id (`alarms:items.A-2481.title`) and falls back to the English data. Setpoint history is stored as numbers, so it is shown in whichever language is active.
+- **Type-safe keys:** text lives in `src/i18n/locales/{en,nl}/` in one namespace per area (common, shell, overview, twin, climate, alarms). Each Dutch file is typed against its English one, so a missing translation fails the type check.
+- **Switching keeps your work:** a language change rebuilds the pages, but saved setpoints and acknowledged alarms are kept.
+- **Terminology:** Dutch uses greenhouse terms growers know: afdeling, instelwaarde, RV, luchtramen, energiescherm, buisrail, meetbox. Where a Dutch word doesn't fit a narrow badge, a short form is shown ("Waarsch.") with the full word for screen readers.
+
+The Dutch text is a careful first draft. A native speaker should review it before production use. The internal design-system page (`/ui`) stays in English.
 
 ## Tech stack
 
@@ -87,8 +105,9 @@ Selecting an alarm in the log moves a marker to where it is on a small 3D site m
 - **Tailwind CSS** with every design token as a CSS variable (light + dark)
 - **React Router** (data router, lazy routes, URL state for filters)
 - **Recharts** for the climate chart; hand-drawn SVG for sparklines and the profile preview
+- **i18next + react-i18next** for English and Dutch, with type-checked keys
 - **lucide-react** icons
-- **Vitest + React Testing Library** (25 tests)
+- **Vitest + React Testing Library** (38 tests)
 - **ESLint** with typescript-eslint (strict), jsx-a11y, react-hooks
 
 No UI kit: the primitives in `src/components/ui` are built for this design.
@@ -111,6 +130,7 @@ src/
   hooks/         useLiveClimate, useTheme, useSetpointDraft, useGreenhouse, useSiteTwin,
                  useTwinView, useMediaQuery, useElementWidth
   state/         Reducer + context for setpoints, alarms and the selected compartment
+  i18n/          i18next setup, label helpers, locales/en and locales/nl (one file per namespace)
   styles/        tokens.css (design, scene and motion tokens), twin.css (scene materials), index.css
   lib/           Formatting, site clock, seeded noise
   types/         Domain types
@@ -191,7 +211,7 @@ npm run preview    # serve the production build
 
 - **Real-time data over WebSockets:** replace the simulated feed (`useLiveClimate`) with a socket subscription per compartment, with reconnect/backoff and a stale-data state. The hook's interface (`connected`, `updatedAt`, readings) stays the same.
 - **Auth and roles:** sign-in plus role-based permissions. A viewer only sees data, a grower can change setpoints, and an admin manages compartments. The server must confirm and audit every setpoint change.
-- **i18n:** most growers using this kind of software work in Dutch, so the app should be translated. Number and unit formatting already goes through one module (`lib/format.ts`), which makes it a natural place to plug in a locale.
+- **More languages:** German and Spanish are natural next steps (adding a language is one folder of namespace files), and a native-speaker review of the Dutch drafts.
 - **More of the product:** detailed heating, ventilation, screen and CO₂ settings, plus Irrigation and Reports, are not built yet. A warning before leaving with unsaved setpoint changes is also still missing.
 - **A twin from real geometry:** the scenes are fixed isometric drawings from the design. For other sites, generate them from the greenhouse layout, or move to WebGL (React Three Fiber) for a free camera, while keeping the 2D plan as the accessible view.
 - **Testing:** add Playwright end-to-end tests and visual regression tests against the design artboards.

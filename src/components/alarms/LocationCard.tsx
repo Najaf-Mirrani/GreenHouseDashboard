@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Box, Check, LayoutGrid } from 'lucide-react';
 import type { Alarm, CompartmentId } from '@/types';
@@ -9,9 +10,10 @@ import { markerKind } from '@/components/twin/marker-kind';
 import { SceneSvg, type SceneBindings } from '@/components/twin/SceneSvg';
 import { SITE_MAP } from '@/components/twin/scenes/siteMap';
 import { COMPARTMENTS } from '@/data/site';
+import { alarmText, compartmentName } from '@/i18n/labels';
 import { cn } from '@/lib/cn';
 import { AlarmStatusBadge, SeverityBadge } from './AlarmBadges';
-import { alarmText } from './alarm-text';
+import { alarmRowText } from './alarm-text';
 
 export type MapView = '3d' | '2d';
 
@@ -51,27 +53,34 @@ const PIN = { alarm: 'twin-pin-alarm', warning: 'twin-pin-warn', ack: 'twin-pin-
 
 /** Where an alarm is: a small 3D site map or a 2D plan, plus its details and actions. */
 export function LocationCard({ alarm, now, view, onViewChange, compartmentLabel, onAcknowledge, onOpenInTwin, wide, className }: LocationCardProps) {
+  const { t } = useTranslation('alarms');
   const loc = alarm?.location;
   const kind = alarm ? markerKind(alarm.severity, alarm.status === 'active') : 'ack';
   const bindings: SceneBindings = {};
   for (const c of COMPARTMENTS) {
     bindings[`${c.id}.mark`] = alarm && c.id === alarm.compartmentId ? `s-aura s-aura-${GLOW[alarm.severity]} is-sel` : 's-aura s-aura-none';
   }
-  const mapLabel = alarm
-    ? `Site map. ${alarm.title} at ${loc?.where ?? 'unknown location'}, Compartment ${alarm.compartmentId.slice(1)}.`
-    : 'Site map.';
-  const t = alarm ? alarmText(alarm, now) : null;
+  const shown = alarm ? alarmText(alarm) : null;
+  const mapLabel =
+    alarm && shown
+      ? t('location.mapLabel', {
+          title: shown.title,
+          where: shown.where ?? t('location.unknownLocation'),
+          compartment: compartmentName({ number: Number(alarm.compartmentId.slice(1)) }),
+        })
+      : t('location.mapLabelEmpty');
+  const text = alarm ? alarmRowText(alarm, now) : null;
 
   return (
     <Card aria-labelledby="location-title" className={cn('min-w-0 overflow-hidden', className)}>
       <div className="flex items-center gap-3 border-b border-border px-5 py-4">
         <div className="min-w-0 flex-1">
           <h2 id="location-title" className="text-h3">
-            Location
+            {t('location.title')}
           </h2>
-          <p className="text-caption text-text-3">Select an alarm to locate it</p>
+          <p className="text-caption text-text-3">{t('location.hint')}</p>
         </div>
-        <div role="group" aria-label="Map view" className="inline-flex rounded-md border border-border bg-surface-2 p-[3px]">
+        <div role="group" aria-label={t('location.mapView')} className="inline-flex rounded-md border border-border bg-surface-2 p-[3px]">
           {(['3d', '2d'] as const).map((v) => (
             <button
               key={v}
@@ -84,7 +93,7 @@ export function LocationCard({ alarm, now, view, onViewChange, compartmentLabel,
               )}
             >
               {v === '3d' ? <Box size={16} aria-hidden="true" /> : <LayoutGrid size={16} aria-hidden="true" />}
-              {v.toUpperCase()}
+              {v === '3d' ? t('location.view3d') : t('location.view2d')}
             </button>
           ))}
         </div>
@@ -130,7 +139,7 @@ export function LocationCard({ alarm, now, view, onViewChange, compartmentLabel,
           )}
         </div>
 
-        {alarm && t ? (
+        {alarm && shown && text ? (
           <div className="flex min-w-0 flex-col gap-3 px-5 pb-5 pt-4">
             <div className="flex flex-wrap gap-2">
               <SeverityBadge severity={alarm.severity} />
@@ -138,15 +147,15 @@ export function LocationCard({ alarm, now, view, onViewChange, compartmentLabel,
             </div>
             <div>
               <div className="font-mono text-meta text-text-3">{alarm.id}</div>
-              <h3 className="text-h3">{alarm.title}</h3>
-              <p className="text-text-3">{t.detail}</p>
+              <h3 className="text-h3">{shown.title}</h3>
+              <p className="text-text-3">{text.detail}</p>
             </div>
             <dl className="m-0 grid grid-cols-2 gap-3">
               {[
-                ['Location', loc?.where ?? '—'],
-                ['Compartment', compartmentLabel(alarm.compartmentId)],
-                ['Started', t.started],
-                ['Duration', t.duration],
+                [t('location.location'), shown.where ?? '—'],
+                [t('location.compartment'), compartmentLabel(alarm.compartmentId)],
+                [t('location.started'), text.started],
+                [t('location.duration'), text.duration],
               ].map(([label, value]) => (
                 <div key={label} className="min-w-0">
                   <dt className="text-caption text-text-3">{label}</dt>
@@ -156,19 +165,19 @@ export function LocationCard({ alarm, now, view, onViewChange, compartmentLabel,
             </dl>
             <div className="flex flex-wrap gap-2">
               {alarm.status === 'active' && (
-                <Button variant="primary" onClick={() => onAcknowledge(alarm.id)} aria-label={`Acknowledge ${alarm.id}: ${alarm.title}`}>
+                <Button variant="primary" onClick={() => onAcknowledge(alarm.id)} aria-label={t('table.acknowledgeLabel', { id: alarm.id, title: shown.title })}>
                   <Check size={16} aria-hidden="true" />
-                  Acknowledge
+                  {t('table.acknowledge')}
                 </Button>
               )}
               <Link to="/" onClick={() => onOpenInTwin(alarm)} className={buttonClasses({ variant: 'secondary' })}>
                 <Box size={16} aria-hidden="true" />
-                Open in twin
+                {t('location.openInTwin')}
               </Link>
             </div>
           </div>
         ) : (
-          <p className="px-5 py-6 text-text-3">No alarm selected.</p>
+          <p className="px-5 py-6 text-text-3">{t('location.noneSelected')}</p>
         )}
       </div>
     </Card>

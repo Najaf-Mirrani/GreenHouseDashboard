@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Outlet } from 'react-router-dom';
 import { useClimate, useGreenhouse } from '@/hooks/useGreenhouse';
 import { MobileNav } from './MobileNav';
@@ -6,6 +7,7 @@ import { TopBar } from './TopBar';
 
 /** Sidebar (expanded ≥1280, rail ≥768, bottom bar below) + top bar + routed page. */
 export function AppShell() {
+  const { t } = useTranslation('shell');
   const { selectCompartment, alarms } = useGreenhouse();
   const climate = useClimate();
   const activeAlarmCount = alarms.filter((a) => a.status === 'active').length;
@@ -16,7 +18,7 @@ export function AppShell() {
         href="#main"
         className="sr-only z-toast rounded-md bg-surface px-4 py-2 font-semibold focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus-ring"
       >
-        Skip to content
+        {t('skipToContent')}
       </a>
       <Sidebar variant="expanded" className="hidden desktop:flex" activeAlarmCount={activeAlarmCount} syncedAt={climate.updatedAt} />
       <Sidebar variant="rail" className="hidden tablet:flex desktop:hidden" activeAlarmCount={activeAlarmCount} syncedAt={climate.updatedAt} />

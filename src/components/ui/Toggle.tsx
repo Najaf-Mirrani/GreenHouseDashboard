@@ -1,4 +1,5 @@
 import { useId, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/cn';
 
 interface ToggleProps {
@@ -13,6 +14,7 @@ interface ToggleProps {
 
 /** Switch for non-critical settings that apply instantly (role="switch"). */
 export function Toggle({ checked, onChange, label, showState = true, disabled, className }: ToggleProps) {
+  const { t } = useTranslation('shell');
   const id = useId();
   return (
     <div className={cn('flex min-h-11 items-center gap-3', className)}>
@@ -42,7 +44,7 @@ export function Toggle({ checked, onChange, label, showState = true, disabled, c
       </label>
       {showState && (
         <span aria-hidden="true" className="ml-auto text-meta text-text-3">
-          {checked ? 'On' : 'Off'}
+          {checked ? t('ui.on') : t('ui.off')}
         </span>
       )}
     </div>

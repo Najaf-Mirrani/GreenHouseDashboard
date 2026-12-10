@@ -1,14 +1,21 @@
 import type { Alarm, AlarmSeverity, AlarmStatus, CompartmentId } from '@/types';
 import { HOUR } from '@/lib/clock';
 import { formatDuration } from '@/lib/format';
+import { t } from '@/i18n';
+import { alarmText, compartmentName } from '@/i18n/labels';
 
 export type TimeRange = '24h' | '7d' | '30d';
 
-export const TIME_RANGES: Record<TimeRange, { label: string; short: string; ms: number }> = {
-  '24h': { label: 'Last 24 hours', short: 'last 24 hours', ms: 24 * HOUR },
-  '7d': { label: 'Last 7 days', short: 'last 7 days', ms: 7 * 24 * HOUR },
-  '30d': { label: 'Last 30 days', short: 'last 30 days', ms: 30 * 24 * HOUR },
+export const TIME_RANGES: Record<TimeRange, { ms: number }> = {
+  '24h': { ms: 24 * HOUR },
+  '7d': { ms: 7 * 24 * HOUR },
+  '30d': { ms: 30 * 24 * HOUR },
 };
+
+/** "Last 7 days" (select option). */
+export const rangeLabel = (r: TimeRange) => t(`alarms:range.label.${r}`);
+/** "last 7 days" (inside a sentence). */
+export const rangeShort = (r: TimeRange) => t(`alarms:range.short.${r}`);
 
 export const SEVERITIES: readonly AlarmSeverity[] = ['alarm', 'warning', 'info'];
 
@@ -39,6 +46,15 @@ export function inRange(alarms: readonly Alarm[], range: TimeRange, now: number)
   return alarms.filter((a) => a.startedAt >= from).sort((a, b) => b.startedAt - a.startedAt);
 }
 
+/** Text the search box matches: the id plus the alarm text in English and in the current language. */
+function searchText(a: Alarm): string {
+  const shown = alarmText(a);
+  return [a.id, a.title, a.reading, a.reference, a.location?.where, shown.title, shown.reading, shown.reference, shown.where]
+    .filter(Boolean)
+    .join(' ')
+    .toLowerCase();
+}
+
 /** Apply every filter except the time range (see `inRange`). */
 export function filterAlarms(alarms: readonly Alarm[], f: AlarmFilters): Alarm[] {
   const q = f.query.trim().toLowerCase();
@@ -47,7 +63,7 @@ export function filterAlarms(alarms: readonly Alarm[], f: AlarmFilters): Alarm[]
       f.severities.includes(a.severity) &&
       (f.compartment === 'all' || a.compartmentId === f.compartment) &&
       (f.status === 'all' || a.status === f.status) &&
-      (!q || `${a.id} ${a.title} ${a.reading} ${a.reference} ${a.location?.where ?? ''}`.toLowerCase().includes(q)),
+      (!q || searchText(a).includes(q)),
   );
 }
 
@@ -87,20 +103,17 @@ export function countBy<K extends string>(alarms: readonly Alarm[], key: (a: Ala
   return out;
 }
 
-const STATUS_WORD: Record<AlarmFilters['status'], string> = {
-  all: '',
-  active: 'active ',
-  acknowledged: 'acknowledged ',
-  resolved: 'resolved ',
-};
-
 /** Empty-state message, e.g. "There are no active alarms in Compartment 3 in the last 7 days." */
 export function emptyMessage(f: AlarmFilters, compartmentNumber: number | null): string {
-  const where = compartmentNumber === null ? 'any compartment' : `Compartment ${compartmentNumber}`;
-  const q = f.query.trim();
-  const matching = q ? ` matching “${q}”` : '';
-  const tail = f.status === 'active' ? ' Everything there is running within its limits.' : ' Try another compartment, status or time range.';
-  return `There are no ${STATUS_WORD[f.status]}alarms in ${where}${matching} in the ${TIME_RANGES[f.range].short}.${tail}`;
+  const values = {
+    status: f.status === 'all' ? '' : t(`alarms:empty.status.${f.status}`),
+    where: compartmentNumber === null ? t('alarms:empty.anyCompartment') : compartmentName({ number: compartmentNumber }),
+    query: f.query.trim(),
+    range: rangeShort(f.range),
+  };
+  const sentence = values.query ? t('alarms:empty.sentenceQuery', values) : t('alarms:empty.sentence', values);
+  const tail = f.status === 'active' ? t('alarms:empty.tailActive') : t('alarms:empty.tailOther');
+  return `${sentence} ${tail}`;
 }
 
 /* URL <-> filters, so a filtered view can be bookmarked or shared. */
@@ -137,24 +150,29 @@ export function filtersToParams(f: AlarmFilters, keep?: URLSearchParams): URLSea
   return p;
 }
 
-/** CSV export of the visible rows. */
+const CSV_COLUMNS = ['id', 'severity', 'alarm', 'reading', 'reference', 'compartment', 'status', 'started', 'duration', 'acknowledgedBy'] as const;
+
+/** CSV export of the visible rows, in the current language. */
 export function toCsv(alarms: readonly Alarm[], compartmentNumber: (id: CompartmentId) => number, now: number): string {
-  const head = ['ID', 'Severity', 'Alarm', 'Reading', 'Reference', 'Compartment', 'Status', 'Started', 'Duration (min)', 'Acknowledged by'];
+  const head = CSV_COLUMNS.map((c) => t(`alarms:csv.head.${c}`));
   const cell = (v: string | number) => {
     const s = String(v);
     return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
-  const rows = alarms.map((a) => [
-    a.id,
-    a.severity,
-    a.title,
-    a.reading,
-    a.reference,
-    `C${compartmentNumber(a.compartmentId)}`,
-    a.status,
-    new Date(a.startedAt).toISOString(),
-    Math.round(alarmDuration(a, now) / 60_000),
-    a.acknowledgedBy ?? '',
-  ]);
+  const rows = alarms.map((a) => {
+    const text = alarmText(a);
+    return [
+      a.id,
+      t(`alarms:csv.severity.${a.severity}`),
+      text.title,
+      text.reading,
+      text.reference,
+      `C${compartmentNumber(a.compartmentId)}`,
+      t(`alarms:csv.status.${a.status}`),
+      new Date(a.startedAt).toISOString(),
+      Math.round(alarmDuration(a, now) / 60_000),
+      a.acknowledgedBy ?? '',
+    ];
+  });
   return [head, ...rows].map((r) => r.map(cell).join(',')).join('\r\n');
 }

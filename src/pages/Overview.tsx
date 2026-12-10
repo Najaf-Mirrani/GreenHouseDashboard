@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Bell } from 'lucide-react';
 import type { Alarm, CompartmentId } from '@/types';
@@ -11,35 +12,39 @@ import { SiteTwin } from '@/components/twin/SiteTwin';
 import { Badge, Count } from '@/components/ui/Badge';
 import { buttonClasses } from '@/components/ui/button-styles';
 import { StatusIcon } from '@/components/ui/StatusIcon';
-import { TONE_LABEL, statusTone } from '@/components/ui/tone';
+import { statusTone } from '@/components/ui/tone';
 import { buildKpis, type Kpi } from '@/data/kpis';
-import { METRICS } from '@/data/metrics';
+import { METRICS, metricUnit } from '@/data/metrics';
 import { COMPARTMENTS, SITE } from '@/data/site';
 import { isNight, suggestionFor } from '@/data/twin';
 import { useClimate, useGreenhouse, useSelectedCompartment } from '@/hooks/useGreenhouse';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useSiteTwin, type CompartmentSummary } from '@/hooks/useSiteTwin';
 import { useTwinView } from '@/hooks/useTwinView';
+import { t, intlLocale } from '@/i18n';
+import { compartmentName, cropName, metricLabel, statusWord } from '@/i18n/labels';
 import { formatClock, formatDelta, formatNumber } from '@/lib/format';
 import { cn } from '@/lib/cn';
 
 const COMPARTMENT_NUMBERS = Object.fromEntries(COMPARTMENTS.map((c) => [c.id, c.number])) as Record<CompartmentId, number>;
 
-const dateFmt = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+/** "Thu 10 Dec" / "do 10 dec" in the current language. */
+const headerDate = (ms: number) =>
+  new Intl.DateTimeFormat(intlLocale(), { weekday: 'short', day: 'numeric', month: 'short' }).format(ms).replace(/[,.]/g, '');
 
 /** Footer text under each KPI value. */
 function referenceText(kpi: Kpi): string {
   const { referenceKind: kind, reference: ref } = kpi.assessment;
-  if (kind === 'off' || ref === null) return 'Off at night';
+  if (kind === 'off' || ref === null) return t('overview:kpi.offAtNight');
   switch (kpi.metric) {
     case 'temperature':
-      return `Target ${formatNumber(ref, 1)} °C`;
+      return t('overview:kpi.targetTemp', { value: formatNumber(ref, 1) });
     case 'humidity':
-      return `Limit ${formatNumber(ref)} %`;
+      return t('overview:kpi.limit', { value: formatNumber(ref) });
     case 'window':
-      return `Calc. ${formatNumber(ref)} %`;
+      return t('overview:kpi.calc', { value: formatNumber(ref) });
     default:
-      return `Target ${formatNumber(ref)}`;
+      return t('overview:kpi.target', { value: formatNumber(ref) });
   }
 }
 
@@ -49,14 +54,9 @@ function unresolved(alarms: Alarm[]): Alarm[] {
   return alarms.filter((a) => a.status !== 'resolved').sort((a, b) => b.startedAt - a.startedAt);
 }
 
-/** "humidity", "heating", "CO₂": the subject of what needs attention. */
-function issueWord(s: CompartmentSummary): string {
-  const first = s.attention.split(' ')[0] ?? '';
-  return first === 'CO₂' ? first : first.toLowerCase();
-}
-
 /** "2 compartments OK · C2 · humidity alarm · C4 · heating warning" */
 function SiteHealth({ summaries }: { summaries: CompartmentSummary[] }) {
+  const { t } = useTranslation('overview');
   const ok = summaries.filter((s) => s.status === 'normal').length;
   const issues = summaries
     .filter((s) => s.status !== 'normal')
@@ -66,12 +66,11 @@ function SiteHealth({ summaries }: { summaries: CompartmentSummary[] }) {
       {ok > 0 && (
         <li className="inline-flex items-center gap-1.5">
           <StatusIcon tone="ok" size={16} />
-          {ok === 1 ? '1 compartment OK' : `${ok} compartments OK`}
+          {t('health.ok', { count: ok })}
         </li>
       )}
       {issues.map((s) => {
-        const word = s.status === 'alarm' ? 'alarm' : 'warning';
-        const text = `C${s.compartment.number} · ${issueWord(s)} ${word}`;
+        const text = t(s.status === 'alarm' ? 'health.alarm' : 'health.warning', { number: s.compartment.number, subject: s.issue });
         return (
           <li key={s.compartment.id} className="inline-flex items-center gap-1.5">
             <StatusIcon tone={statusTone(s.status)} size={16} />
@@ -84,7 +83,8 @@ function SiteHealth({ summaries }: { summaries: CompartmentSummary[] }) {
 }
 
 export function Overview() {
-  useDocumentTitle('Overview');
+  const { t } = useTranslation('overview');
+  useDocumentTitle(t('documentTitle'));
   const { alarms, acknowledgeAlarm, selectedId, selectCompartment } = useGreenhouse();
   const { connected, updatedAt, compartments } = useClimate();
   const { compartment, setpoints, climate } = useSelectedCompartment();
@@ -112,19 +112,19 @@ export function Overview() {
       <div className="flex flex-wrap items-end gap-4">
         <div className="min-w-0 flex-[1_1_420px]">
           <div className="text-caption font-semibold uppercase tracking-[0.05em] text-text-3">
-            {SITE.location} · {SITE.region} · {dateFmt.format(updatedAt).replace(',', '')} · <span className="tabular">{formatClock(updatedAt)}</span>
+            {SITE.location} · {SITE.region} · {headerDate(updatedAt)} · <span className="tabular">{formatClock(updatedAt)}</span>
           </div>
-          <h1 className="mb-1.5 mt-1 text-[32px] font-bold leading-10 tracking-[-0.02em]">Greenhouse overview</h1>
+          <h1 className="mb-1.5 mt-1 text-[32px] font-bold leading-10 tracking-[-0.02em]">{t('header.title')}</h1>
           <SiteHealth summaries={summaries} />
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <LiveIndicator connected={connected} updatedAt={updatedAt} />
           <Link to="/alarms" className={buttonClasses({ variant: 'secondary' })}>
             <Bell size={16} aria-hidden="true" />
-            Alarms
+            {t('header.alarms')}
             <Count>
               {activeCount}
-              <span className="sr-only"> active</span>
+              <span className="sr-only">{t('header.activeSr')}</span>
             </Count>
           </Link>
         </div>
@@ -147,15 +147,15 @@ export function Overview() {
       <section aria-labelledby="selected-title" className="flex flex-col gap-5">
         <div className="flex flex-wrap items-center gap-3">
           <h2 id="selected-title" className="text-h2">
-            Compartment {compartment.number} · {compartment.crop} ({compartment.variety})
+            {t('selected.title', { name: compartmentName(compartment), crop: cropName(compartment.crop), variety: compartment.variety })}
           </h2>
-          <Badge tone={selTone}>{TONE_LABEL[selTone]}</Badge>
+          <Badge tone={selTone}>{statusWord(selected.status)}</Badge>
           <span className="text-text-3">{selected.attention}</span>
           <Link
             to={`/climate?compartment=${compartment.id}`}
             className="ml-auto inline-flex min-h-11 items-center gap-1 rounded-xs text-body font-semibold text-brand-text no-underline hover:underline focus-ring-tight desktop:min-h-6"
           >
-            Open climate control
+            {t('selected.openClimate')}
             <ArrowRight size={16} aria-hidden="true" />
           </Link>
         </div>
@@ -168,14 +168,14 @@ export function Overview() {
               <KpiCard
                 key={kpi.metric}
                 className={cn(i < 3 ? 'tablet:col-span-2' : 'tablet:col-span-3', 'wide:col-span-1')}
-                label={def.label}
+                label={metricLabel(kpi.metric)}
                 headingLevel="h3"
                 size="lg"
                 animateKey={compartment.id}
                 icon={<Icon size={18} aria-hidden="true" />}
                 status={connected ? kpi.assessment.status : 'loading'}
                 value={formatNumber(kpi.value, def.decimals)}
-                unit={def.unit}
+                unit={metricUnit(kpi.metric)}
                 delta={kpi.metric === 'co2' && kpi.assessment.referenceKind === 'off' ? '—' : formatDelta(kpi.delta, def.decimals)}
                 reference={referenceText(kpi)}
                 trend={kpi.spark}

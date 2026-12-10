@@ -12,6 +12,8 @@ export function lookup(key: string, fallback: string, options: Record<string, un
 }
 
 export const statusWord = (status: Status) => i18n.t(`status.${status}`);
+/** Short status word for narrow badges (Dutch "Waarsch."). */
+export const statusShortWord = (status: Status) => i18n.t(`statusShort.${status}`);
 export const severityWord = (severity: AlarmSeverity) => i18n.t(`severity.${severity}`);
 export const metricLabel = (key: MetricKey) => i18n.t(`metrics.${key}`);
 export const cropName = (crop: string) => lookup(`common:crops.${crop}`, crop);

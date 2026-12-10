@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { CircleCheck, Clock, Eye, OctagonAlert, type LucideIcon } from 'lucide-react';
 import type { AlarmSummary } from '@/data/alarmFilters';
 import { Card } from '@/components/ui/Card';
@@ -20,12 +21,13 @@ function SummaryCard({ label, value, icon: Icon, tone }: { label: string; value:
 
 /** Four headline numbers above the alarm table. */
 export function AlarmSummaryCards({ summary }: { summary: AlarmSummary }) {
+  const { t } = useTranslation('alarms');
   return (
     <div className="grid grid-cols-2 gap-3 tablet:grid-cols-4 tablet:gap-4">
-      <SummaryCard label="Active" value={summary.active} icon={OctagonAlert} tone="alarm" />
-      <SummaryCard label="Acknowledged" value={summary.acknowledged} icon={Eye} tone="warning" />
-      <SummaryCard label="Resolved · 7 days" value={summary.resolved} icon={CircleCheck} tone="ok" />
-      <SummaryCard label="Median time to ack." value={summary.medianAck} icon={Clock} tone="info" />
+      <SummaryCard label={t('summary.active')} value={summary.active} icon={OctagonAlert} tone="alarm" />
+      <SummaryCard label={t('summary.acknowledged')} value={summary.acknowledged} icon={Eye} tone="warning" />
+      <SummaryCard label={t('summary.resolved')} value={summary.resolved} icon={CircleCheck} tone="ok" />
+      <SummaryCard label={t('summary.medianAck')} value={summary.medianAck} icon={Clock} tone="info" />
     </div>
   );
 }

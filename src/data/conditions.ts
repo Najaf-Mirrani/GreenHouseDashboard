@@ -1,6 +1,7 @@
 import type { CompartmentId, Reading, Setpoints, Status } from '@/types';
 import type { CompartmentClimate } from '@/hooks/useLiveClimate';
 import { hourOfDay, startOfDay } from '@/lib/clock';
+import { i18n } from '@/i18n';
 import { formatDuration, formatNumber, withUnit } from '@/lib/format';
 import { actuatorsFor } from './actuators';
 import { HISTORY_STEP, assess, isDosingPeriod, lampPar } from './climate';
@@ -64,7 +65,7 @@ const PLANT_HEAD_OFFSET = -0.5;
 const n = formatNumber;
 
 /**
- * The twelve tiles of the Climate Control "Current conditions" card.
+ * The twelve tiles of the Climate Control "Current conditions" card, in the current language.
  * `humidityAlarmSince`: start of the open humidity alarm, so the tile and the alarm list agree.
  */
 export function buildConditions(
@@ -74,12 +75,12 @@ export function buildConditions(
   humidityAlarmSince?: number,
 ): ConditionTile[] {
   const { current: r, history } = climate;
-  const t = r.temperature;
+  const air = r.temperature;
   const rh = r.humidity;
-  const dew = dewPoint(t, rh);
-  const head = t + PLANT_HEAD_OFFSET;
-  const deficit = humidityDeficit(t, rh);
-  const pressure = vpd(t, rh);
+  const dew = dewPoint(air, rh);
+  const head = air + PLANT_HEAD_OFFSET;
+  const deficit = humidityDeficit(air, rh);
+  const pressure = vpd(air, rh);
   const [screen, , lee, wind] = actuatorsFor(id, r).map((a) => a.position);
   const temp = assess(id, 'temperature', r, sp);
   const hum = assess(id, 'humidity', r, sp);
@@ -87,66 +88,96 @@ export function buildConditions(
   const lamps = Math.min(lampPar(id, r.time), r.light);
   const humidAlarm = hum.status !== 'normal';
   const dosing = isDosingPeriod(hourOfDay(r.time));
+  const c = i18n.getFixedT(null, 'climate', 'conditions');
+  const minDeficit = `${n(2, 1)} g/m³`;
+  const limit = withUnit(n(sp.humidityLimit), '%');
 
   return [
     {
       id: 'air',
-      label: 'Air temperature',
-      value: n(t, 1),
+      label: c('air.label'),
+      value: n(air, 1),
       unit: '°C',
       status: temp.status,
-      note: temp.reference === null ? 'No target' : `Target ${withUnit(n(temp.reference, 1), '°C')}`,
+      note: temp.reference === null ? c('air.noTarget') : c('air.target', { value: withUnit(n(temp.reference, 1), '°C') }),
     },
     {
       id: 'rh',
-      label: 'Relative humidity',
+      label: c('rh.label'),
       value: n(rh),
       unit: '%',
       status: hum.status,
       note: humidAlarm
-        ? `Above limit ${withUnit(n(sp.humidityLimit), '%')} · ${formatDuration(humidityAlarmSince === undefined ? timeAbove(history, r, 'humidity', sp.humidityLimit) : r.time - humidityAlarmSince)}`
-        : `Limit ${withUnit(n(sp.humidityLimit), '%')}`,
+        ? c('rh.aboveLimit', {
+            limit,
+            duration: formatDuration(
+              humidityAlarmSince === undefined ? timeAbove(history, r, 'humidity', sp.humidityLimit) : r.time - humidityAlarmSince,
+            ),
+          })
+        : c('rh.limit', { limit }),
     },
-    { id: 'hd', label: 'Humidity deficit', value: n(deficit, 1), unit: 'g/m³', note: deficit < 2 ? 'Below minimum 2.0 g/m³' : 'Minimum 2.0 g/m³' },
-    { id: 'vpd', label: 'VPD', value: n(pressure, 2), unit: 'kPa', note: pressure < 0.45 ? 'Low transpiration' : pressure > 1.2 ? 'High transpiration' : 'Good transpiration' },
+    {
+      id: 'hd',
+      label: c('hd.label'),
+      value: n(deficit, 1),
+      unit: 'g/m³',
+      note: deficit < 2 ? c('hd.belowMin', { value: minDeficit }) : c('hd.min', { value: minDeficit }),
+    },
+    {
+      id: 'vpd',
+      label: c('vpd.label'),
+      value: n(pressure, 2),
+      unit: 'kPa',
+      note: pressure < 0.45 ? c('vpd.low') : pressure > 1.2 ? c('vpd.high') : c('vpd.good'),
+    },
     {
       id: 'co2',
-      label: 'CO₂',
+      label: c('co2.label'),
       value: n(r.co2),
       unit: 'ppm',
       status: co2.status,
-      note: !dosing ? 'Dosing off · night' : co2.status === 'normal' ? `Target ${n(sp.co2Target)} · dosing` : `Target ${n(sp.co2Target)} · dosing paused`,
+      note: !dosing
+        ? c('co2.nightOff')
+        : co2.status === 'normal'
+          ? c('co2.dosing', { target: n(sp.co2Target) })
+          : c('co2.paused', { target: n(sp.co2Target) }),
     },
     {
       id: 'par',
-      label: 'PAR at crop',
+      label: c('par.label'),
       value: n(r.light),
       unit: 'µmol/m²/s',
-      note: lamps > 0 ? `LED ${n(lamps)} + sun ${n(r.light - lamps)}` : r.light > 0 ? 'Sun only' : 'Dark period',
+      note: lamps > 0 ? c('par.ledSun', { led: n(lamps), sun: n(r.light - lamps) }) : r.light > 0 ? c('par.sunOnly') : c('par.dark'),
     },
-    { id: 'dli', label: 'Light sum today', value: n(lightSumToday(history, r.time), 1), unit: 'mol/m²', note: `Day goal ${n(LIGHT_GOAL[id])} mol/m²` },
-    { id: 'head', label: 'Plant head temp.', value: n(head, 1), unit: '°C', note: `${withUnit(n(head - dew, 1), '°C')} above dew point` },
-    { id: 'dew', label: 'Dew point', value: n(dew, 1), unit: '°C', note: head - dew < 1 ? 'Condensation risk high' : 'Condensation risk low' },
+    {
+      id: 'dli',
+      label: c('dli.label'),
+      value: n(lightSumToday(history, r.time), 1),
+      unit: 'mol/m²',
+      note: c('dli.goal', { value: n(LIGHT_GOAL[id]) }),
+    },
+    { id: 'head', label: c('head.label'), value: n(head, 1), unit: '°C', note: c('head.aboveDew', { value: withUnit(n(head - dew, 1), '°C') }) },
+    { id: 'dew', label: c('dew.label'), value: n(dew, 1), unit: '°C', note: head - dew < 1 ? c('dew.riskHigh') : c('dew.riskLow') },
     {
       id: 'pipe',
-      label: 'Heating pipe (rail)',
+      label: c('pipe.label'),
       value: n(PIPE[id].measured),
       unit: '°C',
-      note: `Setpoint ${withUnit(n(PIPE[id].setpoint), '°C')}`,
+      note: c('pipe.setpoint', { value: withUnit(n(PIPE[id].setpoint), '°C') }),
     },
     {
       id: 'vents',
-      label: 'Vents lee / wind',
+      label: c('vents.label'),
       value: `${n(lee ?? 0)} / ${n(wind ?? 0)}`,
       unit: '%',
-      note: (lee ?? 0) < 1 ? 'Closed' : humidAlarm ? 'Opening for humidity' : 'Opening for temperature',
+      note: (lee ?? 0) < 1 ? c('vents.closed') : humidAlarm ? c('vents.forHumidity') : c('vents.forTemperature'),
     },
     {
       id: 'screen',
-      label: 'Energy screen',
+      label: c('screen.label'),
       value: n(screen ?? 0),
-      unit: '% closed',
-      note: humidAlarm ? 'Gapped for humidity' : 'Saving energy',
+      unit: c('screen.unit'),
+      note: humidAlarm ? c('screen.gapped') : c('screen.saving'),
     },
   ];
 }

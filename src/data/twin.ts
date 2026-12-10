@@ -12,9 +12,11 @@ import type { Alarm, AlarmSeverity, Compartment, CompartmentId, MetricKey, Readi
 import type { CompartmentClimate } from '@/hooks/useLiveClimate';
 import { hourOfDay } from '@/lib/clock';
 import { formatDuration, formatNumber } from '@/lib/format';
+import { t } from '@/i18n';
+import { alarmText, cropName, metricLabel, statusWord } from '@/i18n/labels';
 import { actuatorsFor } from './actuators';
 import { assess, worstStatus } from './climate';
-import { METRICS, METRIC_ORDER } from './metrics';
+import { METRICS, METRIC_ORDER, metricUnit } from './metrics';
 import { COMPARTMENTS, SUN } from './site';
 
 /* ------------------------------------------------------------------ */
@@ -47,11 +49,14 @@ export const TWIN_PLACEMENT: Record<CompartmentId, TwinPlacement> = {
 export const HIT_SIZE: [w: number, h: number] = [35.16, 44.02];
 export const HIT_CLIP = 'polygon(0% 28.4%, 29.9% 0%, 100% 25.7%, 100% 71.6%, 70.1% 100%, 0% 74.3%)';
 
-/** Site equipment shown next to the houses. Static in this demo. */
+/** Site equipment shown next to the houses. Static in this demo. Labels: `twin:equipment.<key>`. */
 export const SITE_EQUIPMENT = {
-  heatBuffer: { label: 'Heat buffer', value: '92 °C', at: [86.81, 44.22] as [number, number] },
-  co2Tank: { label: 'CO₂ tank', value: '64 %', at: [75.56, 68.37] as [number, number] },
-};
+  heatBuffer: { key: 'heatBuffer', value: '92 °C', at: [86.81, 44.22] as [number, number] },
+  co2Tank: { key: 'co2Tank', value: '64 %', at: [75.56, 68.37] as [number, number] },
+} as const;
+
+/** "Heat buffer" / "Warmtebuffer" */
+export const equipmentLabel = (key: keyof typeof SITE_EQUIPMENT) => t(`twin:equipment.${key}`);
 
 /* ------------------------------------------------------------------ */
 /* Day and night                                                       */
@@ -85,19 +90,35 @@ export function compartmentStatus(id: CompartmentId, climate: CompartmentClimate
   ]);
 }
 
+/** What needs attention: the most severe open alarm, else the first metric off target, else nothing. */
+function attentionSource(id: CompartmentId, climate: CompartmentClimate, sp: Setpoints, alarms: readonly Alarm[]) {
+  const alarm = openAlarmsFor(id, alarms).find((a) => a.severity !== 'info');
+  if (alarm) return { alarm };
+  const off = METRIC_ORDER.find((m) => assess(id, m, climate.current, sp).status !== 'normal');
+  return { off };
+}
+
 /** The single line that needs attention, e.g. "Humidity above limit · 12 min". */
 export function attentionText(id: CompartmentId, climate: CompartmentClimate, sp: Setpoints, alarms: readonly Alarm[]): string {
-  const top = openAlarmsFor(id, alarms).find((a) => a.severity !== 'info');
+  const { alarm: top, off } = attentionSource(id, climate, sp, alarms);
   if (top) {
     if (top.metric) {
-      const direction = top.title.includes('below') ? 'below' : 'above';
-      const limit = direction === 'above' ? 'limit' : 'target';
-      return `${METRICS[top.metric].label} ${direction} ${limit} · ${formatDuration(climate.current.time - top.startedAt)}`;
+      // Alarm titles are English data ("Humidity above 85 %"), so the direction is read from them.
+      const key = top.title.includes('below') ? 'twin:reason.below' : 'twin:reason.above';
+      return t(key, { metric: t(`twin:reason.metric.${top.metric}`), duration: formatDuration(climate.current.time - top.startedAt) });
     }
-    return top.title;
+    return alarmText(top).title;
   }
-  const off = METRIC_ORDER.find((m) => assess(id, m, climate.current, sp).status !== 'normal');
-  return off ? `${METRICS[off].label} off target` : 'All values within limits';
+  return off ? t('twin:reason.offTarget', { metric: t(`twin:reason.metric.${off}`) }) : t('twin:reason.allWithinLimits');
+}
+
+/** One lower-case word for what needs attention ("humidity", "heating", "CO₂"); empty when all is fine. */
+export function attentionSubject(id: CompartmentId, climate: CompartmentClimate, sp: Setpoints, alarms: readonly Alarm[]): string {
+  const { alarm, off } = attentionSource(id, climate, sp, alarms);
+  const metric = alarm ? alarm.metric : off;
+  const text = metric ? metricLabel(metric) : alarm ? alarmText(alarm).title : '';
+  const first = text.split(' ')[0] ?? '';
+  return first.startsWith('CO₂') ? 'CO₂' : first.toLowerCase();
 }
 
 export interface AssistantSuggestion {
@@ -118,28 +139,28 @@ export function suggestionFor(c: Compartment, climate: CompartmentClimate, sp: S
     const suggested = suggestedSetpoints(sp);
     const preview = predictEffect(c.id, climate.current, sp, suggested);
     return {
-      title: `Bring humidity back under ${formatNumber(sp.humidityLimit)} %`,
-      body:
-        `Lower the humidity limit to ${formatNumber(suggested.humidityLimit)} % and raise day temperature to ` +
-        `${formatNumber(suggested.dayTemp, 1)} °C. Predicted: RH ≈ ${preview.humidity.to} % within 40 min, ` +
-        `gas use ${preview.gas.text}.`,
-      action: { label: 'Review in climate control', to: `/climate?compartment=${c.id}&suggestion=humidity` },
+      title: t('twin:suggestion.humidity.title', { limit: formatNumber(sp.humidityLimit) }),
+      body: t('twin:suggestion.humidity.body', {
+        limit: formatNumber(suggested.humidityLimit),
+        dayTemp: formatNumber(suggested.dayTemp, 1),
+        rh: formatNumber(preview.humidity.to),
+        // Non-breaking space: "+3 %" never splits at the end of a line.
+        gas: preview.gas.text.replace(' ', '\u00a0'),
+      }),
+      action: { label: t('twin:suggestion.humidity.action'), to: `/climate?compartment=${c.id}&suggestion=humidity` },
     };
   }
   const pipe = open.find((a) => a.title.startsWith('Heating pipe'));
   if (pipe) {
     return {
-      title: `Check mixing valve ${c.number}`,
-      body: `Rail circuit ${c.number} is 7 °C below setpoint while the boiler runs normally. Valve ${c.number} reports 30 % but the setpoint asks 65 %.`,
-      action: { label: 'Open alarm', to: `/alarms?alarm=${pipe.id}` },
+      title: t('twin:suggestion.valve.title', { number: c.number }),
+      body: t('twin:suggestion.valve.body', { number: c.number }),
+      action: { label: t('twin:suggestion.valve.action'), to: `/alarms?alarm=${pipe.id}` },
     };
   }
   return {
-    title: 'No action needed',
-    body:
-      c.crop === 'Cucumber'
-        ? `Cucumbers are on target. Vents will close as the sun sets at ${SUN.setText}.`
-        : 'Climate follows the strategy. Next scheduled change: day-to-night temperature ramp at 17:00.',
+    title: t('twin:suggestion.none.title'),
+    body: c.crop === 'Cucumber' ? t('twin:suggestion.none.cucumber', { time: SUN.setText }) : t('twin:suggestion.none.strategy'),
   };
 }
 
@@ -210,20 +231,21 @@ export function arrowText(v: PredictedValue, unit: string): string {
 /* Labels                                                              */
 /* ------------------------------------------------------------------ */
 
-export const STATUS_WORD: Record<Status, string> = { normal: 'Normal', warning: 'Warning', alarm: 'Alarm' };
-
 export function compartmentAria(c: Compartment, status: Status, reading: Reading, attention: string): string {
-  return (
-    `Compartment ${c.number}, ${c.crop}, ${STATUS_WORD[status]}. ` +
-    `${formatNumber(reading.temperature, 1)} °C, ${formatNumber(reading.humidity)} % humidity, ` +
-    `${formatNumber(reading.co2)} ppm CO₂. ${attention}.`
-  );
+  return t('twin:aria.compartment', {
+    number: c.number,
+    crop: cropName(c.crop),
+    status: statusWord(status),
+    temp: formatNumber(reading.temperature, 1),
+    rh: formatNumber(reading.humidity),
+    co2: formatNumber(reading.co2),
+    attention,
+  });
 }
 
 /** Short text for a metric reading: "21.2 °C", "79 % RH". */
 export function metricText(metric: MetricKey, v: number): string {
-  const def = METRICS[metric];
-  return `${formatNumber(v, def.decimals)} ${def.unit}`;
+  return `${formatNumber(v, METRICS[metric].decimals)} ${metricUnit(metric)}`;
 }
 
 export const compartmentShort = (id: CompartmentId) => {

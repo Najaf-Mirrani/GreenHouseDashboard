@@ -1,7 +1,9 @@
+import { useTranslation } from 'react-i18next';
 import { Cloud, Flame } from 'lucide-react';
 import type { CompartmentId, Status } from '@/types';
 import type { CompartmentSummary, TwinMarker } from '@/hooks/useSiteTwin';
-import { SITE_EQUIPMENT, STATUS_WORD, TWIN_PLACEMENT } from '@/data/twin';
+import { SITE_EQUIPMENT, TWIN_PLACEMENT, equipmentLabel } from '@/data/twin';
+import { cropName, statusWord } from '@/i18n/labels';
 import { StatusIcon } from '@/components/ui/StatusIcon';
 import { TONE_TEXT, statusTone } from '@/components/ui/tone';
 import { formatNumber } from '@/lib/format';
@@ -27,10 +29,11 @@ interface PlanViewProps {
  * of the central corridor). Same selection and alarm pins. Default on tablets and phones.
  */
 export function PlanView({ summaries, markers, selectedId, onSelect }: PlanViewProps) {
+  const { t } = useTranslation('twin');
   return (
     <div
       role="group"
-      aria-label="2D plan of Site A"
+      aria-label={t('plan.label')}
       className={cn(
         'flex flex-col gap-4',
         'sm:grid sm:grid-cols-2 sm:grid-rows-[auto_auto_auto] sm:gap-x-5 sm:gap-y-0',
@@ -60,27 +63,27 @@ export function PlanView({ summaries, markers, selectedId, onSelect }: PlanViewP
             <span className="flex w-full items-center gap-2">
               <StatusIcon tone={tone} size={16} />
               <strong className="min-w-0 truncate">
-                C{c.number} · {c.crop}
+                C{c.number} · {cropName(c.crop)}
               </strong>
-              <span className={cn('ml-auto text-caption font-semibold', TONE_TEXT[tone])}>{STATUS_WORD[s.status]}</span>
+              <span className={cn('ml-auto text-caption font-semibold', TONE_TEXT[tone])}>{statusWord(s.status)}</span>
             </span>
             <span className="flex w-full items-baseline gap-1.5">
               <span className="text-[28px] font-semibold leading-8 tabular">{formatNumber(s.reading.temperature, 1)}</span>
               <span className="text-text-3">°C</span>
-              <span className="ml-auto text-caption text-text-3 tabular">target {formatNumber(s.target, 1)}</span>
+              <span className="ml-auto text-caption text-text-3 tabular">{t('plan.target', { value: formatNumber(s.target, 1) })}</span>
             </span>
             <span className="flex flex-wrap gap-x-4 gap-y-1 text-caption text-text-2 tabular">
               <span>
-                RH <b>{formatNumber(s.reading.humidity)} %</b>
+                {t('plan.rh')} <b>{formatNumber(s.reading.humidity)} %</b>
               </span>
               <span>
-                CO₂ <b>{formatNumber(s.reading.co2)}</b>
+                {t('plan.co2')} <b>{formatNumber(s.reading.co2)}</b>
               </span>
               <span>
-                Vents <b>{s.vents} %</b>
+                {t('plan.vents')} <b>{s.vents} %</b>
               </span>
               <span>
-                Screen <b>{s.screenShort}</b>
+                {t('plan.screen')} <b>{s.screenShort}</b>
               </span>
             </span>
             <span className="twin-mini-floor w-full">
@@ -95,17 +98,17 @@ export function PlanView({ summaries, markers, selectedId, onSelect }: PlanViewP
       {/* Central corridor between the two rows, with the shared equipment that feeds it. */}
       <div className="hidden flex-wrap items-center gap-x-4 gap-y-2 py-4 text-caption text-text-3 sm:flex" style={{ gridRow: 2, gridColumn: '1 / 3' }}>
         <span className="h-px min-w-6 flex-1 bg-border-strong" aria-hidden="true" />
-        Central corridor · heating and CO₂ mains
+        {t('plan.corridor')}
         <span className="h-px min-w-6 flex-1 bg-border-strong" aria-hidden="true" />
         {[
           { ...SITE_EQUIPMENT.heatBuffer, icon: <Flame size={16} aria-hidden="true" />, color: 'var(--sc-pipe)' },
           { ...SITE_EQUIPMENT.co2Tank, icon: <Cloud size={16} aria-hidden="true" />, color: 'var(--sc-co2)' },
         ].map((e) => (
-          <span key={e.label} className="twin-glass inline-flex items-center gap-1.5 whitespace-nowrap px-2.5 py-1.5 text-text-2">
+          <span key={e.key} className="twin-glass inline-flex items-center gap-1.5 whitespace-nowrap px-2.5 py-1.5 text-text-2">
             <span className="flex" style={{ color: e.color }}>
               {e.icon}
             </span>
-            {e.label} · <b className="tabular">{e.value}</b>
+            {equipmentLabel(e.key)} · <b className="tabular">{e.value}</b>
           </span>
         ))}
       </div>
